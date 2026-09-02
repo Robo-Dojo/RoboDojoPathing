@@ -338,7 +338,7 @@
         target="_blank"
         rel="noreferrer"
         title="GitHub Repo"
-        href="https://github.com/Pedro-Pathing/Visualizer"
+        href="https://github.com/Robo-Dojo/RoboDojoPathing"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
