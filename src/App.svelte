@@ -159,7 +159,7 @@
     lineIds: sourceLines.map((ln) => ln.id!).filter(Boolean),
   });
   let pathChains: PathChain[] = [createDefaultPathChain(lines)];
-  let shapes: Shape[] = getDefaultShapes();
+  let shapes: Shape[] = getDefaultShapes(settings?.fieldMap);
   let optimizingLineIds: Record<string, boolean> = {};
   let optimizingAll = false;
 
@@ -1601,8 +1601,8 @@
       const scale = 0.65;
       const viewWidth = twoElement.clientWidth;
       const viewHeight = twoElement.clientHeight;
-      const robotPixelWidth = x(robotWidth);
-      const robotPixelHeight = x(robotHeight);
+      const robotPixelWidth = x(robotHeight);
+      const robotPixelHeight = x(robotWidth);
 
       const imageCache = new Map<string, HTMLImageElement>();
       const loadImage = (src: string) =>
@@ -3082,7 +3082,7 @@
           src={settings.robotImage || "/robot.png"}
           alt="Robot"
           style={`position: absolute; top: ${robotXY.y}px;
-left: ${robotXY.x}px; transform: translate(-50%, -50%) rotate(${robotHeading}deg); z-index: 20; width: ${x(robotWidth)}px; height: ${x(robotHeight)}px;user-select: none; -webkit-user-select: none; -moz-user-select: none;-ms-user-select: none;
+left: ${robotXY.x}px; transform: translate(-50%, -50%) rotate(${robotHeading}deg); z-index: 20; width: ${x(robotHeight)}px; height: ${x(robotWidth)}px;user-select: none; -webkit-user-select: none; -moz-user-select: none;-ms-user-select: none;
 pointer-events: none;`}
           draggable="false"
           on:error={(e) => {
@@ -3132,7 +3132,7 @@ pointer-events: none;`}
           src={settings.robotImage || "/robot.png"}
           alt="Robot 2"
           style={`position: absolute; top: ${secondRobotXY.y}px;
-left: ${secondRobotXY.x}px; transform: translate(-50%, -50%) rotate(${secondRobotHeading}deg); z-index: 19; width: ${x(robotWidth)}px; height: ${x(robotHeight)}px;user-select: none; -webkit-user-select: none; -moz-user-select: none;-ms-user-select: none;
+left: ${secondRobotXY.x}px; transform: translate(-50%, -50%) rotate(${secondRobotHeading}deg); z-index: 19; width: ${x(robotHeight)}px; height: ${x(robotWidth)}px;user-select: none; -webkit-user-select: none; -moz-user-select: none;-ms-user-select: none;
 pointer-events: none; opacity: 0.8;`}
           draggable="false"
           on:error={(e) => {
@@ -3183,7 +3183,7 @@ pointer-events: none; opacity: 0.8;`}
             src={settings.robotImage || "/robot.png"}
             alt="Robot {idx + 1}"
             style={`position: absolute; top: ${robotState.xy.y}px;
-left: ${robotState.xy.x}px; transform: translate(-50%, -50%) rotate(${robotState.heading}deg); z-index: ${20 - idx}; width: ${x(robotWidth)}px; height: ${x(robotHeight)}px;user-select: none; -webkit-user-select: none; -moz-user-select: none;-ms-user-select: none;
+left: ${robotState.xy.x}px; transform: translate(-50%, -50%) rotate(${robotState.heading}deg); z-index: ${20 - idx}; width: ${x(robotHeight)}px; height: ${x(robotWidth)}px;user-select: none; -webkit-user-select: none; -moz-user-select: none;-ms-user-select: none;
 pointer-events: none; opacity: ${1.0 - idx * 0.15};`}
             draggable="false"
             on:error={(e) => {

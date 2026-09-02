@@ -121,7 +121,7 @@
     }
   }
 
-  function handleExport(format: "java" | "points" | "sequential") {
+  function handleExport(format: "java" | "points" | "sequential" | "waypoint") {
     exportMenuOpen = false;
     fileManagerOpen = false; // ensure file manager is closed before opening export dialog
     exportDialog.openWithFormat(format);
@@ -173,7 +173,7 @@
       kind: "path",
       lineId: ln.id || `line-${Math.random().toString(36).slice(2)}`,
     }));
-    shapes = getDefaultShapes();
+    shapes = getDefaultShapes(settings?.fieldMap);
   }
 
   function handleResetPathWithConfirmation() {
@@ -294,7 +294,11 @@
   bind:pathChains
 />
 
-<SettingsDialog bind:isOpen={settingsOpen} bind:settings />
+<SettingsDialog
+  bind:isOpen={settingsOpen}
+  bind:settings
+  on:fieldmapchange={(e) => { shapes = getDefaultShapes(e.detail); }}
+/>
 
 <div
   class="absolute top-0 left-0 w-full flex flex-row justify-between items-center px-6 py-4 border-b border-blue-800/60"
@@ -857,6 +861,12 @@
               class="block w-full text-left px-4 py-2 text-sm text-neutral-700 dark:text-neutral-200 transition-colors duration-250"
             >
               Points Array
+            </button>
+            <button
+              on:click={() => handleExport("waypoint")}
+              class="block w-full text-left px-4 py-2 text-sm text-neutral-700 dark:text-neutral-200 transition-colors duration-250"
+            >
+              Waypoint Trajectory
             </button>
             {#if showSequentialExport}
               <button

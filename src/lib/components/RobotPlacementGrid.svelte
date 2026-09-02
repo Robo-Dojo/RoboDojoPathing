@@ -28,12 +28,12 @@
 
   $: boundingHalfX = (() => {
     const θ = (headingDeg * Math.PI) / 180;
-    return (Math.abs(settings.rWidth * Math.cos(θ)) + Math.abs(settings.rHeight * Math.sin(θ))) / 2;
+    return (Math.abs(settings.rWidth * Math.sin(θ)) + Math.abs(settings.rHeight * Math.cos(θ))) / 2;
   })();
 
   $: boundingHalfY = (() => {
     const θ = (headingDeg * Math.PI) / 180;
-    return (Math.abs(settings.rWidth * Math.sin(θ)) + Math.abs(settings.rHeight * Math.cos(θ))) / 2;
+    return (Math.abs(settings.rWidth * Math.cos(θ)) + Math.abs(settings.rHeight * Math.sin(θ))) / 2;
   })();
 
   function place(col: number, row: number) {

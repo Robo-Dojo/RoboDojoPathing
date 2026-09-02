@@ -1,9 +1,12 @@
 <script lang="ts">
+  import { createEventDispatcher } from "svelte";
   import { cubicInOut } from "svelte/easing";
   import { fade, fly } from "svelte/transition";
   import { resetSettings } from "../../utils/settingsPersistence";
   import { AVAILABLE_FIELD_MAPS } from "../../config/defaults";
   import type { Settings } from "../../types";
+
+  const dispatch = createEventDispatcher<{ fieldmapchange: string }>();
 
   export let isOpen = false;
   export let settings: Settings;
@@ -778,6 +781,7 @@
                 <select
                   id="field-map-select"
                   bind:value={settings.fieldMap}
+                  on:change={() => dispatch("fieldmapchange", settings.fieldMap)}
                   class="w-full px-3 py-2 rounded-md border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   {#each AVAILABLE_FIELD_MAPS as field}

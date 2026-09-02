@@ -252,6 +252,35 @@ export function generatePointsArray(startPoint: Point, lines: Line[]): string {
 }
 
 /**
+ * Generate Waypoint[] Trajectory code (ORIG 2026 format)
+ */
+export function generateWaypointTrajectoryCode(startPoint: Point, lines: Line[]): string {
+  function headingDeg(point: Point): number {
+    if (point.heading === "constant") return point.degrees ?? 0;
+    if (point.heading === "linear") return point.endDeg ?? 0;
+    return point.startDeg ?? 0;
+  }
+
+  const waypoints: { x: number; y: number; heading: number }[] = [
+    { x: startPoint.x, y: startPoint.y, heading: startPoint.startDeg ?? 0 },
+    ...lines.map((line) => ({
+      x: line.endPoint.x,
+      y: line.endPoint.y,
+      heading: headingDeg(line.endPoint),
+    })),
+  ];
+
+  const entries = waypoints.map((p, i) => {
+    const isLast = i === waypoints.length - 1;
+    const speed = isLast ? 1 : 0;
+    const isStopPoint = isLast ? "false" : "true";
+    return `    new Waypoint(new Pose2D(${p.x.toFixed(4)}, ${p.y.toFixed(4)}, Math.toRadians(${p.heading})), ${speed}, new AdmissibleError(1.5, 1.5, Math.toRadians(4.5)), ${isStopPoint})`;
+  });
+
+  return `public Waypoint[] Trajectory = {\n${entries.join(",\n")}\n};`;
+}
+
+/**
  * Generate Sequential Command code
  */
 export async function generateSequentialCommandCode(

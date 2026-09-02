@@ -5,7 +5,7 @@ import { getRandomColor } from "../utils";
  * Default robot dimensions (cm)
  */
 export const DEFAULT_ROBOT_WIDTH = 36;
-export const DEFAULT_ROBOT_HEIGHT = 30;
+export const DEFAULT_ROBOT_HEIGHT = 40;
 
 /**
  * Default canvas drawing settings (cm)
@@ -95,14 +95,38 @@ export function getDefaultLines(): Line[] {
   ];
 }
 
-/**
- * Get default shapes (ORIG 2026 field obstacles, all units in cm)
- * Left wall obstacles: 12x12 cm, snapped to x=0, centers at y=146, 207, 257
- * Right wall obstacles: 12x12 cm, snapped to x=358, centers at y=151, 212, 268
- * Left wall thin: 1x20 cm, snapped to x=0, center at y=102.5
- * Right wall thin: 1x20 cm, snapped to x=358, center at y=104
- */
-export function getDefaultShapes(): Shape[] {
+function getDecodeShapes(): Shape[] {
+  return [
+    {
+      id: "triangle-1",
+      name: "Red Goal",
+      vertices: [
+        { x: 359.41, y: 177.8 },
+        { x: 359.41, y: 359.41 },
+        { x: 304.8, y: 359.41 },
+        { x: 350.52, y: 302.26 },
+        { x: 350.52, y: 177.8 },
+      ],
+      color: "#dc2626",
+      fillColor: "#ff6b6b",
+    },
+    {
+      id: "triangle-2",
+      name: "Blue Goal",
+      vertices: [
+        { x: 15.24, y: 302.26 },
+        { x: 63.5, y: 359.41 },
+        { x: 0, y: 359.41 },
+        { x: 0, y: 177.8 },
+        { x: 15.24, y: 177.8 },
+      ],
+      color: "#2563eb",
+      fillColor: "#60a5fa",
+    },
+  ];
+}
+
+function getOrig2026Shapes(): Shape[] {
   return [
     {
       id: "left-wall-1",
@@ -201,4 +225,9 @@ export function getDefaultShapes(): Shape[] {
       fillColor: "#ff6b6b",
     },
   ];
+}
+
+export function getDefaultShapes(fieldMap?: string): Shape[] {
+  if (fieldMap === "orig2026.webp") return getOrig2026Shapes();
+  return getDecodeShapes();
 }

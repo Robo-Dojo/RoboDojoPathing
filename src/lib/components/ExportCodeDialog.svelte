@@ -11,6 +11,7 @@
     generateJavaCode,
     generatePointsArray,
     generateSequentialCommandCode,
+    generateWaypointTrajectoryCode,
   } from "../../utils/codeExporter";
 
   export let isOpen = false;
@@ -20,7 +21,7 @@
   export let pathChains: PathChain[] = [];
 
   let exportMode: "full" | "class" | "coordinates" = "class";
-  let exportFormat: "java" | "points" | "sequential" = "java";
+  let exportFormat: "java" | "points" | "sequential" | "waypoint" = "java";
   let sequentialClassName = "AutoPath";
   let exportedCode = "";
   let currentLanguage: typeof java | typeof plaintext = java;
@@ -43,7 +44,7 @@
   }
 
   export async function openWithFormat(
-    format: "java" | "points" | "sequential",
+    format: "java" | "points" | "sequential" | "waypoint",
   ) {
     exportFormat = format;
 
@@ -77,6 +78,9 @@
           sequentialClassName,
           sequence,
         );
+        currentLanguage = java;
+      } else if (format === "waypoint") {
+        exportedCode = generateWaypointTrajectoryCode(startPoint, lines);
         currentLanguage = java;
       }
       isOpen = true;
@@ -141,6 +145,8 @@
             Here is the points array for this path:
           {:else if exportFormat === "sequential"}
             Here is the Sequential Command code for this path:
+          {:else if exportFormat === "waypoint"}
+            Here is the Waypoint[] Trajectory code for this path:
           {/if}
         </p>
         <div class="flex items-center gap-2">
