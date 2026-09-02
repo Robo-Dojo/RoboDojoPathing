@@ -99,6 +99,8 @@ export function getDefaultLines(): Line[] {
  * Get default shapes (ORIG 2026 field obstacles, all units in cm)
  * Left wall obstacles: 12x12 cm, snapped to x=0, centers at y=146, 207, 257
  * Right wall obstacles: 12x12 cm, snapped to x=358, centers at y=151, 212, 268
+ * Left wall thin: 1x20 cm, snapped to x=0, center at y=102.5
+ * Right wall thin: 1x20 cm, snapped to x=358, center at y=104
  */
 export function getDefaultShapes(): Shape[] {
   return [
@@ -170,6 +172,30 @@ export function getDefaultShapes(): Shape[] {
         { x: 358, y: 262 },
         { x: 358, y: 274 },
         { x: 346, y: 274 },
+      ],
+      color: "#dc2626",
+      fillColor: "#ff6b6b",
+    },
+    {
+      id: "blue-wall-thin",
+      name: "Blue Wall Thin",
+      vertices: [
+        { x: 0, y: 92.5 },
+        { x: 1, y: 92.5 },
+        { x: 1, y: 112.5 },
+        { x: 0, y: 112.5 },
+      ],
+      color: "#2563eb",
+      fillColor: "#60a5fa",
+    },
+    {
+      id: "red-wall-thin",
+      name: "Red Wall Thin",
+      vertices: [
+        { x: 357, y: 94 },
+        { x: 358, y: 94 },
+        { x: 358, y: 114 },
+        { x: 357, y: 114 },
       ],
       color: "#dc2626",
       fillColor: "#ff6b6b",
