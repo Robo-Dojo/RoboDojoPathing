@@ -146,7 +146,7 @@
           {:else if exportFormat === "sequential"}
             Here is the Sequential Command code for this path:
           {:else if exportFormat === "waypoint"}
-            Here is the Waypoint[] Trajectory code for this path:
+            Here is the Waypoint[] Trajectory (RoboDojo) code for this path:
           {/if}
         </p>
         <div class="flex items-center gap-2">

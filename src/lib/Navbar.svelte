@@ -851,6 +851,12 @@
             class="absolute right-0 mt-2 w-48 bg-white dark:bg-neutral-800 rounded-md shadow-lg py-1 z-50 border border-neutral-200 dark:border-neutral-700"
           >
             <button
+              on:click={() => handleExport("waypoint")}
+              class="block w-full text-left px-4 py-2 text-sm text-neutral-700 dark:text-neutral-200 transition-colors duration-250"
+            >
+              Waypoint Trajectory (RoboDojo)
+            </button>
+            <button
               on:click={() => handleExport("java")}
               class="block w-full text-left px-4 py-2 text-sm text-neutral-700 dark:text-neutral-200 transition-colors duration-250"
             >
@@ -861,12 +867,6 @@
               class="block w-full text-left px-4 py-2 text-sm text-neutral-700 dark:text-neutral-200 transition-colors duration-250"
             >
               Points Array
-            </button>
-            <button
-              on:click={() => handleExport("waypoint")}
-              class="block w-full text-left px-4 py-2 text-sm text-neutral-700 dark:text-neutral-200 transition-colors duration-250"
-            >
-              Waypoint Trajectory
             </button>
             {#if showSequentialExport}
               <button
