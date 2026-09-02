@@ -21,7 +21,7 @@ export const AVAILABLE_FIELD_MAPS = [
   { value: "decode.webp", label: "DECODE Field (2025-2026)", fieldWidth: FIELD_SIZE, fieldHeight: FIELD_SIZE },
   { value: "intothedeep.webp", label: "Into The Deep Field (2024-2025)", fieldWidth: FIELD_SIZE, fieldHeight: FIELD_SIZE },
   { value: "centerstage.webp", label: "Centerstage (2023-2024)", fieldWidth: FIELD_SIZE, fieldHeight: FIELD_SIZE },
-  { value: "orig2026.webp", label: "ORIG 2026 Field (2025-2026)", fieldWidth: 365.76, fieldHeight: 609.60 },
+  { value: "orig2026.webp", label: "ORIG 2026 Field (2025-2026)", fieldWidth: 358, fieldHeight: 597.5 },
   { value: "custom", label: "Custom Field (Upload)", fieldWidth: FIELD_SIZE, fieldHeight: FIELD_SIZE },
 ];
 
@@ -96,35 +96,83 @@ export function getDefaultLines(): Line[] {
 }
 
 /**
- * Get default shapes (field obstacles)
+ * Get default shapes (ORIG 2026 field obstacles, all units in cm)
+ * Left wall obstacles: 12x12 cm, snapped to x=0, centers at y=146, 207, 257
+ * Right wall obstacles: 12x12 cm, snapped to x=358, centers at y=151, 212, 268
  */
 export function getDefaultShapes(): Shape[] {
   return [
     {
-      id: "triangle-1",
-      name: "Red Goal",
+      id: "left-wall-1",
+      name: "Left Wall Obstacle 1",
       vertices: [
-        { x: 359.41, y: 177.8 },
-        { x: 359.41, y: 359.41 },
-        { x: 304.8, y: 359.41 },
-        { x: 350.52, y: 302.26 },
-        { x: 350.52, y: 177.8 },
+        { x: 0, y: 140 },
+        { x: 12, y: 140 },
+        { x: 12, y: 152 },
+        { x: 0, y: 152 },
+      ],
+      color: "#2563eb",
+      fillColor: "#60a5fa",
+    },
+    {
+      id: "left-wall-2",
+      name: "Left Wall Obstacle 2",
+      vertices: [
+        { x: 0, y: 201 },
+        { x: 12, y: 201 },
+        { x: 12, y: 213 },
+        { x: 0, y: 213 },
+      ],
+      color: "#2563eb",
+      fillColor: "#60a5fa",
+    },
+    {
+      id: "left-wall-3",
+      name: "Left Wall Obstacle 3",
+      vertices: [
+        { x: 0, y: 251 },
+        { x: 12, y: 251 },
+        { x: 12, y: 263 },
+        { x: 0, y: 263 },
+      ],
+      color: "#2563eb",
+      fillColor: "#60a5fa",
+    },
+    {
+      id: "right-wall-1",
+      name: "Right Wall Obstacle 1",
+      vertices: [
+        { x: 346, y: 145 },
+        { x: 358, y: 145 },
+        { x: 358, y: 157 },
+        { x: 346, y: 157 },
       ],
       color: "#dc2626",
       fillColor: "#ff6b6b",
     },
     {
-      id: "triangle-2",
-      name: "Blue Goal",
+      id: "right-wall-2",
+      name: "Right Wall Obstacle 2",
       vertices: [
-        { x: 15.24, y: 302.26 },
-        { x: 63.5, y: 359.41 },
-        { x: 0, y: 359.41 },
-        { x: 0, y: 177.8 },
-        { x: 15.24, y: 177.8 },
+        { x: 346, y: 206 },
+        { x: 358, y: 206 },
+        { x: 358, y: 218 },
+        { x: 346, y: 218 },
       ],
-      color: "#2563eb",
-      fillColor: "#60a5fa",
+      color: "#dc2626",
+      fillColor: "#ff6b6b",
+    },
+    {
+      id: "right-wall-3",
+      name: "Right Wall Obstacle 3",
+      vertices: [
+        { x: 346, y: 262 },
+        { x: 358, y: 262 },
+        { x: 358, y: 274 },
+        { x: 346, y: 274 },
+      ],
+      color: "#dc2626",
+      fillColor: "#ff6b6b",
     },
   ];
 }
