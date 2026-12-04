@@ -62,6 +62,11 @@ export function normalizeLegacyFieldMap(input: Settings): Settings {
   if (next.robotImage === "/MecanumDuck.png") {
     next.robotImage = DEFAULT_SETTINGS.robotImage;
   }
+  // Built-in images were once stored from the site root ("/robot.png"); the
+  // app can now be served from a sub-folder, so keep them relative.
+  if (next.robotImage && /^\/[^/]/.test(next.robotImage)) {
+    next.robotImage = next.robotImage.slice(1);
+  }
 
   // Missing, or a field map this build no longer ships (RoboDojo's old
   // ORIG 2026 field, for one): fall back to the default field.

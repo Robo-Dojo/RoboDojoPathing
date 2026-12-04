@@ -59,7 +59,7 @@
   <div class="flex min-w-0 items-center gap-3">
     <div class="flex items-center gap-2 pr-2">
       <img
-        src="/Logo.png"
+        src="Logo.png"
         alt="RoboDojo"
         class="h-7 w-auto rounded bg-white px-1"
         draggable="false"

@@ -11,7 +11,7 @@
 
   let { src, fieldMapName, field, onSettled = () => {} }: Props = $props();
 
-  const FALLBACK_FIELD_MAP = "/fields/decode.webp";
+  const FALLBACK_FIELD_MAP = "fields/decode.webp";
   // The parent clips to the floor; the image's edge tiles run under the walls.
   let left = $derived(`${(-field.imageOverhang / field.width) * 100}%`);
   let top = $derived(`${(-field.imageOverhang / field.height) * 100}%`);

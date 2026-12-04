@@ -57,9 +57,9 @@ export async function renderPathGif(request: GifRequest): Promise<Blob> {
   const loadImage = createImageLoader();
   const [fieldImage, robotImage] = await Promise.all([
     loadImage(request.fieldImageSrc).catch(() =>
-      loadImage("/fields/decode.webp"),
+      loadImage("fields/decode.webp"),
     ),
-    loadImage(request.robotImageSrc).catch(() => loadImage("/robot.png")),
+    loadImage(request.robotImageSrc).catch(() => loadImage("robot.png")),
   ]);
 
   const background = document.createElement("canvas");

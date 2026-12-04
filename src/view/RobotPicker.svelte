@@ -33,7 +33,7 @@
     project.apply(updateRobot(profile.robot));
     prefs.value = {
       ...prefs.value,
-      robotImage: robotImageKey(profile) ?? "/robot.png",
+      robotImage: robotImageKey(profile) ?? "robot.png",
     };
     showToast(`Robot: ${profile.name}`, "success");
   }

@@ -167,7 +167,7 @@ export function robotImageKey(profile: RobotProfile): string | undefined {
  */
 export function resolveRobotImage(
   stored: string | undefined,
-  fallback = "/robot.png",
+  fallback = "robot.png",
 ): string {
   if (!stored) return fallback;
   if (stored.startsWith(IMAGE_PREFIX)) {

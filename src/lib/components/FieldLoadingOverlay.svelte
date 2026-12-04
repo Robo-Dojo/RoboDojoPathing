@@ -5,7 +5,7 @@
     class="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface px-6 py-5 shadow-sm"
   >
     <img
-      src="/icon-192.png"
+      src="icon-192.png"
       alt=""
       class="size-16 animate-spin [animation-duration:2.5s]"
       draggable="false"

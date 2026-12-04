@@ -6,23 +6,26 @@
 // images, the GIF worker) keeps its name across builds, so it is served from
 // cache while a fresh copy is fetched for the next load. A new build therefore
 // needs no VERSION bump; bump it only to drop the cache entirely.
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE_NAME = `robodojo-pathing-${VERSION}`;
+// The app may be served from a sub-folder (GitHub Pages), so every URL here
+// is relative to this worker's folder.
+const ROOT = new URL("./", self.location).href;
 
 const PRECACHE = [
-  "/",
-  "/manifest.webmanifest",
-  "/favicon.ico",
-  "/icon-192.png",
-  "/icon-512.png",
-  "/apple-touch-icon.png",
-  "/fields/centerstage.webp",
-  "/fields/intothedeep.webp",
-  "/fields/decode.webp",
-  "/fields/biobuzz-dark.webp",
-  "/fields/biobuzz-light.webp",
-  "/robot.png",
-  "/Logo.png",
+  "./",
+  "manifest.webmanifest",
+  "favicon.ico",
+  "icon-192.png",
+  "icon-512.png",
+  "apple-touch-icon.png",
+  "fields/centerstage.webp",
+  "fields/intothedeep.webp",
+  "fields/decode.webp",
+  "fields/biobuzz-dark.webp",
+  "fields/biobuzz-light.webp",
+  "robot.png",
+  "Logo.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -70,10 +73,10 @@ self.addEventListener("fetch", (event) => {
       (async () => {
         const cache = await caches.open(CACHE_NAME);
         try {
-          return await store(cache, "/", await fetch(request));
+          return await store(cache, ROOT, await fetch(request));
         } catch {
           return (
-            (await cache.match("/")) ??
+            (await cache.match(ROOT)) ??
             new Response("Offline", { status: 503 })
           );
         }

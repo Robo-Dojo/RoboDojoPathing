@@ -444,8 +444,8 @@ describe("robots folder", () => {
     expect(resolveRobotImage(DEFAULT_SETTINGS.robotImage)).toBe(
       robotProfile("robodojo-biobuzz-v1")?.imageUrl,
     );
-    expect(resolveRobotImage(undefined)).toBe("/robot.png");
-    expect(resolveRobotImage("robot:missing")).toBe("/robot.png");
+    expect(resolveRobotImage(undefined)).toBe("robot.png");
+    expect(resolveRobotImage("robot:missing")).toBe("robot.png");
   });
 
   it("reads robot.json in cm and fills in what it leaves out", () => {
