@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** The default project: one path ending at (56, 36), drawn as `point-1-0`. */
+/** The default project: one path ending at (60, 90) cm, drawn as `point-1-0`. */
 const ENDPOINT = "#point-1-0";
 
 async function openApp(page: Page) {
@@ -52,14 +52,14 @@ test("dragging a point moves it, and undo and redo restore it", async ({
   page,
 }) => {
   await openApp(page);
-  await expectSelectedPoint(page, "56.0, 36.0");
+  await expectSelectedPoint(page, "60.0, 90.0");
 
   await drag(page, ENDPOINT, 120, 0);
   const moved = await selectedPoint(page);
-  expect(moved).not.toBe("56.0, 36.0");
+  expect(moved).not.toBe("60.0, 90.0");
 
   await undo(page);
-  await expectSelectedPoint(page, "56.0, 36.0");
+  await expectSelectedPoint(page, "60.0, 90.0");
   await redo(page);
   await expectSelectedPoint(page, moved);
 });
@@ -73,7 +73,7 @@ test("one drag is one undo step", async ({ page }) => {
   await undo(page);
   await expectSelectedPoint(page, afterFirst);
   await undo(page);
-  await expectSelectedPoint(page, "56.0, 36.0");
+  await expectSelectedPoint(page, "60.0, 90.0");
 });
 
 test("adding a path is undoable", async ({ page }) => {
@@ -92,10 +92,10 @@ test("typing a coordinate moves the point in one undo step", async ({
 }) => {
   await openApp(page);
   await page.getByLabel("End X", { exact: true }).fill("100");
-  await expectSelectedPoint(page, "100.0, 36.0");
+  await expectSelectedPoint(page, "100.0, 90.0");
 
   await undo(page);
-  await expectSelectedPoint(page, "56.0, 36.0");
+  await expectSelectedPoint(page, "60.0, 90.0");
 });
 
 test("the session survives a reload", async ({ page }) => {
@@ -141,9 +141,9 @@ test("duplicate mirrored opens a mirrored copy", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "path_mirrored.pp.json" }),
   ).toBeVisible();
-  // The field is 141.5" wide, so x = 56 lands on 85.5.
+  // The field is 141.5" (359.41 cm) wide, so x = 60 cm lands on 299.41.
   await page.locator(ENDPOINT).click();
-  await expectSelectedPoint(page, "85.5, 36.0");
+  await expectSelectedPoint(page, "299.4, 90.0");
 });
 
 test("the context menu adds a control point", async ({ page }) => {
