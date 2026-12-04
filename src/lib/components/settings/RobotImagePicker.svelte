@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolveRobotImage, robotProfile } from "../../../robots/catalog";
   import { Upload, X } from "@lucide/svelte";
   import type { Settings } from "../../../types";
   import { imageToBase64 } from "../../../utils/file";
@@ -14,7 +15,6 @@
 
   const DEFAULT_ROBOT_IMAGE = "/robot.png";
   const POTATO_IMAGE = "/JefferyThePotato.png";
-  const DUCK_IMAGE = "/MecanumDuck.png";
 
   const presets = [
     {
@@ -27,11 +27,6 @@
       label: "🥔 Potato",
       hint: "Transform your robot into Jeffery the Potato!",
     },
-    {
-      src: DUCK_IMAGE,
-      label: "Duck",
-      hint: "Use the Mecanum Duck robot image",
-    },
   ];
 
   let fileInput: HTMLInputElement | undefined = $state();
@@ -43,7 +38,15 @@
       : null,
   );
   let isCustom = $derived(customImage !== null);
-  let currentImage = $derived(settings.robotImage || DEFAULT_ROBOT_IMAGE);
+  let currentImage = $derived(
+    resolveRobotImage(settings.robotImage, DEFAULT_ROBOT_IMAGE),
+  );
+  /** The catalog robot whose image is in use, if any. */
+  let catalogRobot = $derived(
+    settings.robotImage?.startsWith("robot:")
+      ? robotProfile(settings.robotImage.slice("robot:".length))
+      : undefined,
+  );
 
   function setImage(src: string) {
     settings.robotImage = src;
@@ -100,12 +103,12 @@
     </div>
 
     <div class="min-w-0 text-xs">
-      {#if customImage === POTATO_IMAGE}
+      {#if catalogRobot}
+        <p class="font-medium text-heading">{catalogRobot.name}</p>
+        <p class="text-body">From the robots folder.</p>
+      {:else if customImage === POTATO_IMAGE}
         <p class="font-medium text-heading">Jeffery the Potato Active!</p>
         <p class="text-body">Best. Robot. Ever. 🥔</p>
-      {:else if customImage === DUCK_IMAGE}
-        <p class="font-medium text-heading">Mecanum Duck Active!</p>
-        <p class="text-body">Quack Quack</p>
       {:else if customImage}
         <p class="font-medium text-heading">Custom image loaded</p>
         <p

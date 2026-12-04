@@ -2,8 +2,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { generateJavaCode } from "../src/lib/codegen";
-import { MIRROR_AXIS, mirrorProject } from "../src/model/mirror";
+import { mirrorAxis, mirrorProject } from "../src/model/mirror";
 import { fixtures, loadProject } from "./support/fixtures";
+
+/** The default field is FTC's square, so the axis is its middle. */
+const MIRROR_AXIS = mirrorAxis();
 
 const POSE = /(\w+) = poseFactory\.of\(([-\d.e]+), ([-\d.e]+), ([-\d.e]+)\)/g;
 /** Poses whose heading Pedro ignores: curve controls, through-points, facing targets. */

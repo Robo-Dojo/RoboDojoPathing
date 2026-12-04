@@ -1,4 +1,4 @@
-import { FIELD_SIZE } from "../config/defaults";
+import type { FieldSpec } from "../config/defaults";
 
 /** Converts field inches to screen pixels along one axis, and back. */
 export interface Axis {
@@ -6,20 +6,23 @@ export interface Axis {
   invert(pixels: number): number;
 }
 
-/** The field drawn as a `size`-pixel square with +y pointing up. */
+/** The field drawn `width` × `height` pixels with +y pointing up. */
 export interface Viewport {
-  size: number;
+  width: number;
+  height: number;
   x: Axis;
   y: Axis;
 }
 
-export function createViewport(size: number): Viewport {
-  const scale = size / FIELD_SIZE;
+/** A viewport `width` pixels wide; its height follows the field's shape. */
+export function createViewport(width: number, field: FieldSpec): Viewport {
+  const scale = width / field.width;
+  const height = field.height * scale;
   const x: Axis = Object.assign((inches: number) => inches * scale, {
     invert: (pixels: number) => pixels / scale,
   });
-  const y: Axis = Object.assign((inches: number) => size - inches * scale, {
-    invert: (pixels: number) => (size - pixels) / scale,
+  const y: Axis = Object.assign((inches: number) => height - inches * scale, {
+    invert: (pixels: number) => (height - pixels) / scale,
   });
-  return { size, x, y };
+  return { width, height, x, y };
 }

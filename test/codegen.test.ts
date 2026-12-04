@@ -6,7 +6,7 @@ import {
   generateSequentialCommandCode,
   type ExportMode,
 } from "../src/lib/codegen";
-import { MIRROR_AXIS } from "../src/model/mirror";
+import { mirrorAxis } from "../src/model/mirror";
 import { fixtures, goldenPath, loadProject } from "./support/fixtures";
 
 const languages = [
@@ -16,7 +16,7 @@ const languages = [
 const modes: ExportMode[] = ["coordinates", "class", "full"];
 
 const PLAIN_FACTORY = "PoseFactory.degrees()";
-const MIRRORED_FACTORY = `PoseFactory.degrees().mirrorX(${MIRROR_AXIS})`;
+const MIRRORED_FACTORY = `PoseFactory.degrees().mirrorX(${mirrorAxis()})`;
 
 describe.each(fixtures)("code export of $name", ({ name, text }) => {
   for (const { id, ext, generate } of languages) {

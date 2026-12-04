@@ -1,5 +1,5 @@
 import type { AtomicPath, BasePoint, StartPose } from "../../types";
-import { clampFieldCoordinate, distanceBetweenPoints } from "../../utils/math";
+import { clampFieldPoint, distanceBetweenPoints } from "../../utils/math";
 import { getRandomColor } from "../../utils/color";
 import { makePathId } from "../../utils/ids";
 
@@ -167,10 +167,7 @@ export function fitStrokeToLines(
   startAnchor?: BasePoint,
 ): { startPoint: StartPose; lines: AtomicPath[] } | null {
   const cleanedStroke = dedupeStrokePoints(
-    stroke.map((point) => ({
-      x: clampFieldCoordinate(point.x),
-      y: clampFieldCoordinate(point.y),
-    })),
+    stroke.map((point) => clampFieldPoint({ x: point.x, y: point.y })),
     0.2,
   );
 
@@ -185,10 +182,7 @@ export function fitStrokeToLines(
   // anchor becomes the first vertex and every stroke sample is an endpoint.
   if (startAnchor) {
     strokePoints = [
-      {
-        x: clampFieldCoordinate(startAnchor.x),
-        y: clampFieldCoordinate(startAnchor.y),
-      },
+      clampFieldPoint({ x: startAnchor.x, y: startAnchor.y }),
       ...strokePoints,
     ];
   }

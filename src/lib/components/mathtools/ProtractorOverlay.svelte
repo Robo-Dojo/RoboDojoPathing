@@ -1,7 +1,8 @@
 <script lang="ts">
   import { protractorLockToRobot } from "../../../stores";
-  import { FIELD_SIZE } from "../../../config";
-  import { clamp } from "../../../utils/math";
+  import { activeField } from "../../../model/field";
+  import { headingToFrame } from "../../../model/frame";
+  import { clamp, clampFieldPoint } from "../../../utils/math";
   import type { Axis } from "../../../view/viewport";
 
   interface Props {
@@ -16,7 +17,10 @@
   const MIN_PROTRACTOR_RADIUS = 30;
   const MAX_PROTRACTOR_RADIUS = 150;
 
-  let protractorPos = $state({ x: 72, y: 72 });
+  let protractorPos = $state({
+    x: activeField().width / 2,
+    y: activeField().height / 2,
+  });
   let radiusAngle = $state(0);
   let dragging: "move" | "rotate" | "resize" | null = null;
   let rotateStart = 0;
@@ -75,10 +79,7 @@
     const centerY = y(center.y);
 
     if (dragging === "move") {
-      protractorPos = {
-        x: clamp(x.invert(mx), 0, FIELD_SIZE),
-        y: clamp(y.invert(my), 0, FIELD_SIZE),
-      };
+      protractorPos = clampFieldPoint({ x: x.invert(mx), y: y.invert(my) });
       return;
     }
 
@@ -138,7 +139,7 @@
           class="field-label text-xs font-semibold"
           text-anchor="middle"
         >
-          {i * 10}°
+          {headingToFrame(i * 10)}°
         </text>
       {/if}
     {/each}
@@ -200,7 +201,7 @@
       class="field-label text-base font-bold"
       text-anchor="middle"
     >
-      {360 - normalizedAngle}°
+      {Math.round(headingToFrame(360 - normalizedAngle))}°
     </text>
 
     <!-- Resize Handle -->

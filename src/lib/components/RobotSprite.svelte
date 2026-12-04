@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { BasePoint, Settings } from "../../types";
+  import { resolveRobotImage } from "../../robots/catalog";
 
   interface Props {
     drivetrainXY: BasePoint;
@@ -39,7 +40,7 @@
 </script>
 
 <img
-  src={settings.robotImage || DEFAULT_ROBOT_IMAGE}
+  src={resolveRobotImage(settings.robotImage, DEFAULT_ROBOT_IMAGE)}
   {alt}
   style={`position: absolute; top: ${frameXY.y}px;
 left: ${frameXY.x}px; transform: translate(-50%, -50%) rotate(${heading}deg); z-index: ${zIndex}; width: ${widthPx}px; height: ${heightPx}px;user-select: none; -webkit-user-select: none; -moz-user-select: none;-ms-user-select: none;

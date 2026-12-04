@@ -6,12 +6,14 @@ import type {
   BasePoint,
 } from "../types";
 import { makePathId } from "../utils/ids";
+import { fromCm } from "./units";
 
 /**
- * Default robot dimensions
+ * Default robot dimensions, in inches like every internal length. These are
+ * the RoboDojo robot: 44.6 cm long (along the heading) by 35.6 cm wide.
  */
-export const DEFAULT_ROBOT_LENGTH = 16;
-export const DEFAULT_ROBOT_WIDTH = 16;
+export const DEFAULT_ROBOT_LENGTH = fromCm(44.6);
+export const DEFAULT_ROBOT_WIDTH = fromCm(35.6);
 
 /**
  * Default canvas drawing settings
@@ -34,15 +36,48 @@ export const FIELD_IMAGE_OVERHANG = (6 * TILE_SIZE - FIELD_SIZE) / 2;
 export const FIELD_SEAM_COLOR = "#000000";
 
 /**
+ * The floor a field map shows, in inches. Coordinates run from 0 to `width`
+ * along x and 0 to `height` along y.
+ */
+export interface FieldSpec {
+  width: number;
+  height: number;
+  /** How far the image extends past the floor on every side, in inches. */
+  imageOverhang: number;
+  /** Tile seams in the image, for fields that have them. */
+  tileSize?: number;
+}
+
+/** Every FTC field: a 141.5" square floor in an image of six full tiles. */
+export const FTC_FIELD: FieldSpec = {
+  width: FIELD_SIZE,
+  height: FIELD_SIZE,
+  imageOverhang: FIELD_IMAGE_OVERHANG,
+  tileSize: TILE_SIZE,
+};
+
+/**
  * Available field maps
  */
-export const AVAILABLE_FIELD_MAPS = [
+export const AVAILABLE_FIELD_MAPS: {
+  value: string;
+  label: string;
+  field?: FieldSpec;
+}[] = [
   { value: "biobuzz.webp", label: "BIOBUZZ Field (2026-2027)" },
   { value: "decode.webp", label: "DECODE Field (2025-2026)" },
   { value: "intothedeep.webp", label: "INTO THE DEEP Field (2024-2025)" },
   { value: "centerstage.webp", label: "CENTERSTAGE (2023-2024)" },
   { value: "custom", label: "Custom Field (Upload)" },
 ];
+
+/** The floor of a field map; FTC's square for any map without its own. */
+export function fieldSpecFor(fieldMap: string | undefined): FieldSpec {
+  return (
+    AVAILABLE_FIELD_MAPS.find((entry) => entry.value === fieldMap)?.field ??
+    FTC_FIELD
+  );
+}
 
 export type ColorScheme = "light" | "dark";
 
@@ -73,10 +108,11 @@ export const DEFAULT_SETTINGS: Settings = {
   maxAcceleration: 50,
   maxDeceleration: 50,
   fieldMap: "biobuzz.webp",
-  robotImage: "/robot.png",
+  // RoboDojo Biobuzz v1's top view, from robots/robodojo-biobuzz-v1.
+  robotImage: "robot:robodojo-biobuzz-v1",
   showGhostPaths: false,
   showOnionLayers: false,
-  onionLayerSpacing: 3, // inches between each robot body trace
+  onionLayerSpacing: fromCm(8), // inches between each robot body trace
   onionColor: "#dc2626",
   onionNextPointOnly: false,
   showHeadingArrow: false,
@@ -95,7 +131,8 @@ export const DEFAULT_SETTINGS: Settings = {
   experimentalFeatures: {
     optimize: true,
     curveThrough: false,
-    obstacles: false,
+    // On for RoboDojo: field walls and obstacles were always shown before.
+    obstacles: true,
   },
 };
 
@@ -120,9 +157,12 @@ export function getDefaultPaths(): AtomicPath[] {
       kind: "atomic",
       id: makePathId(),
       name: "Path 1",
-      endPoint: { x: 56, y: 36 },
+      // Up and to the right of the bottom-left start corner.
+      endPoint: { x: fromCm(60), y: fromCm(90) },
       controlPoints: [],
-      heading: { type: "linear", startDeg: 90, endDeg: 180 },
+      // 90° (facing up the field) the whole way: turning this close to the
+      // corner would swing the robot into the walls.
+      heading: { type: "linear", startDeg: 90, endDeg: 90 },
       color: "#ffc516",
       locked: false,
       waitBeforeMs: 0,

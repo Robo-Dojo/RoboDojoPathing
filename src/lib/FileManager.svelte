@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { LEGACY_PROJECT_UNITS } from "../config/units";
   import { onMount } from "svelte";
   import { cubicInOut } from "svelte/easing";
   import { fade, fly } from "svelte/transition";
@@ -107,7 +108,9 @@
       return null;
     }
 
-    const result = parseProject(content, currentProject().robot);
+    const result = parseProject(content, currentProject().robot, {
+      legacyUnits: LEGACY_PROJECT_UNITS,
+    });
     if (!result.ok) {
       showToast(result.error, "error");
       return null;

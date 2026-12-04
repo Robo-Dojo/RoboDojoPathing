@@ -1,7 +1,11 @@
 <script lang="ts">
   import PiecewiseHeadingEditor from "./PiecewiseHeadingEditor.svelte";
   import Toggle from "./ui/Toggle.svelte";
+  import AngleUnitToggle from "./ui/AngleUnitToggle.svelte";
   import { fieldClass, labelClass } from "./ui/styles";
+  import { angleUnit } from "../../stores";
+  import { degreesFromUnit, degreesToUnit } from "../../config/units";
+  import { headingFromFrame, headingToFrame } from "../../model/frame";
   import { createDefaultPiecewiseHeadingInterpolation } from "../../utils/headingInterpolation";
   import type {
     Heading,
@@ -76,10 +80,22 @@
     });
   }
 
+  /**
+   * Headings are stored as Pedro degrees, and shown and typed in the RoboDojo
+   * frame (Pedro's: 0 = right, 90 = up the field, -90 = down) in the chosen unit.
+   */
   function degreesFrom(input: HTMLInputElement): number {
     const value = parseFloat(input.value);
-    return Number.isNaN(value) ? 0 : value;
+    const frameDegrees = Number.isNaN(value)
+      ? 0
+      : degreesFromUnit(value, $angleUnit);
+    return headingFromFrame(frameDegrees);
   }
+
+  const shown = (degrees: number) =>
+    degreesToUnit(headingToFrame(degrees), $angleUnit);
+  let angleStep = $derived($angleUnit === "rad" ? 0.01 : 1);
+  let angleLimit = $derived($angleUnit === "rad" ? Math.PI : 180);
 
   const degreeFieldClass = [fieldClass, "font-mono"];
 </script>
@@ -109,31 +125,37 @@
     {/each}
   </div>
 
+  {#if heading.type === "linear" || heading.type === "constant"}
+    <div class="flex items-center justify-end gap-1.5 text-xs text-body">
+      Angles in <AngleUnitToggle />
+    </div>
+  {/if}
+
   {#if heading.type === "linear"}
     <div class="grid grid-cols-2 gap-2">
       <label class="flex flex-col gap-1">
-        <span class={labelClass}>Start (deg)</span>
+        <span class={labelClass}>Start ({$angleUnit})</span>
         <input
           class={degreeFieldClass}
           type="number"
-          step="1"
-          min="-180"
-          max="180"
-          value={heading.startDeg}
+          step={angleStep}
+          min={-angleLimit}
+          max={angleLimit}
+          value={shown(heading.startDeg)}
           oninput={(e) => update({ startDeg: degreesFrom(e.currentTarget) })}
           title="The heading the robot starts this path at"
           disabled={locked}
         />
       </label>
       <label class="flex flex-col gap-1">
-        <span class={labelClass}>End (deg)</span>
+        <span class={labelClass}>End ({$angleUnit})</span>
         <input
           class={degreeFieldClass}
           type="number"
-          step="1"
-          min="-180"
-          max="180"
-          value={heading.endDeg}
+          step={angleStep}
+          min={-angleLimit}
+          max={angleLimit}
+          value={shown(heading.endDeg)}
           oninput={(e) => update({ endDeg: degreesFrom(e.currentTarget) })}
           title="The heading the robot ends this path at"
           disabled={locked}
@@ -142,18 +164,18 @@
     </div>
   {:else if heading.type === "constant"}
     <label class="flex flex-col gap-1">
-      <span class={labelClass}>Heading (deg)</span>
+      <span class={labelClass}>Heading ({$angleUnit})</span>
       <input
         class={degreeFieldClass}
         type="number"
-        step="1"
-        min="-180"
-        max="180"
-        value={heading.degrees || 0}
+        step={angleStep}
+        min={-angleLimit}
+        max={angleLimit}
+        value={shown(heading.degrees || 0)}
         oninput={(e) => update({ degrees: degreesFrom(e.currentTarget) })}
         onblur={(e) => {
           if (Number.isNaN(parseFloat(e.currentTarget.value))) {
-            e.currentTarget.value = "0";
+            e.currentTarget.value = String(shown(heading.degrees || 0));
           }
         }}
         title="The heading the robot keeps throughout this path"

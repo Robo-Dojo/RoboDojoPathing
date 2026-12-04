@@ -1,27 +1,33 @@
-import { FIELD_IMAGE_OVERHANG } from "../config/defaults";
 import type { BasePoint } from "../types";
-import { clampFieldCoordinate } from "../utils/math";
+import { fromCm, toCm } from "../config/units";
+import { fromFrame, toFrame } from "../model/frame";
+import { clampFieldPoint } from "../utils/math";
 
 export interface GridSnapOptions {
   snapToGrid: boolean;
   showGrid: boolean;
+  /** Grid spacing in centimeters. */
   gridSize: number;
 }
 
-/** Clamp into the field, snapping to the nearest grid intersection when snapping is on. */
+/** Round a length to the nearest multiple of the grid spacing. */
+export function snapInches(inches: number, gridSizeCm: number): number {
+  return fromCm(Math.round(toCm(inches) / gridSizeCm) * gridSizeCm);
+}
+
+/**
+ * Clamp into the field, snapping to the nearest grid intersection when
+ * snapping is on. The grid is metric and starts at the origin (the
+ * bottom-left corner), so snapped points read as round X and Y centimeters.
+ */
 export function snapPoint(
   point: BasePoint,
   { snapToGrid, showGrid, gridSize }: GridSnapOptions,
 ): BasePoint {
-  // The grid is spaced from the tile corner, so intersections are offset from
-  // the floor origin by the image overhang.
-  const snap = (value: number) =>
-    snapToGrid && showGrid && gridSize > 0
-      ? Math.round((value + FIELD_IMAGE_OVERHANG) / gridSize) * gridSize -
-        FIELD_IMAGE_OVERHANG
-      : value;
-  return {
-    x: clampFieldCoordinate(snap(point.x)),
-    y: clampFieldCoordinate(snap(point.y)),
-  };
+  if (!(snapToGrid && showGrid && gridSize > 0)) {
+    return clampFieldPoint({ x: point.x, y: point.y });
+  }
+  const frame = toFrame(point);
+  const snap = (value: number) => Math.round(value / gridSize) * gridSize;
+  return clampFieldPoint(fromFrame({ x: snap(frame.x), y: snap(frame.y) }));
 }

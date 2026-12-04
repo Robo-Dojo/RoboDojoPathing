@@ -20,6 +20,7 @@ import {
 import { confirmDialog } from "../lib/dialog";
 import { askFileName } from "../lib/files/fileNames";
 import { mirrorProject } from "../model/mirror";
+import { LEGACY_PROJECT_UNITS } from "../config/units";
 import { showToast } from "../lib/toast";
 import { activePaths, currentFilePath } from "../stores";
 import * as browserFileStore from "../utils/browserFileStore";
@@ -80,11 +81,15 @@ export class ProjectFiles {
       ),
     );
     currentFilePath.set(null);
+    this.#baseline = this.#project.doc;
+    this.#restoredWork = false;
   }
 
   /** Parse a project file, reporting a failure or any warnings. */
   read(text: string): ProjectDoc | null {
-    const result = parseProject(text, this.#project.doc.robot);
+    const result = parseProject(text, this.#project.doc.robot, {
+      legacyUnits: LEGACY_PROJECT_UNITS,
+    });
     if (!result.ok) {
       showToast(result.error, "error");
       return null;
@@ -246,17 +251,36 @@ export class ProjectFiles {
    */
   start() {
     const snapshot = loadSessionSnapshot();
-    if (snapshot) {
+    if (snapshot?.edited) {
       this.#prefs.value = snapshot.settings;
       this.open(snapshot.project, { saved: false });
       currentFilePath.set(snapshot.currentFilePath);
+      this.#restoredWork = true;
     } else {
-      this.#project.load({
-        ...this.#project.doc,
-        robot: this.#prefs.fallbackRobot,
-      });
+      // Nothing worth restoring: a fresh default project, robot at the
+      // default start, with the robot the user last configured.
+      if (snapshot) this.#prefs.value = snapshot.settings;
+      const robot = this.#prefs.fallbackRobot;
+      this.#project.load(
+        createDefaultProject(robot, this.#prefs.value.fieldMap),
+      );
     }
+    this.#baseline = this.#project.doc;
     this.#started = true;
+  }
+
+  /** The untouched project this session started from or was reset to. */
+  #baseline: ProjectDoc | null = null;
+  /** The session reopened the user's earlier work. */
+  #restoredWork = false;
+
+  /** Whether the open project is the user's work rather than an untouched default. */
+  #edited(): boolean {
+    return (
+      this.#restoredWork ||
+      this.#filePath.current !== null ||
+      this.#project.doc !== this.#baseline
+    );
   }
 
   /** Keep the session snapshot current. Call during component setup. */
@@ -268,6 +292,7 @@ export class ProjectFiles {
         project: this.current(),
         settings: this.#prefs.settings,
         currentFilePath: this.#filePath.current,
+        edited: this.#edited(),
       });
     });
     $effect(() => () => save.flush());

@@ -8,6 +8,7 @@
   import { confirmDialog } from "../../dialog";
   import { showToast } from "../../toast";
   import { updateRobot } from "../../../model/commands";
+  import { cm, fromCm } from "../../../config/units";
   import { useProject } from "../../../state/project.svelte";
 
   const project = useProject();
@@ -26,6 +27,11 @@
     max?: number,
   ) {
     setRobot({ [property]: clampNumberInput(value, min, max) }, property);
+  }
+
+  /** Speeds and accelerations are typed per centimeter and stored per inch. */
+  function setMetric(value: string, property: keyof RobotConfig) {
+    setRobot({ [property]: fromCm(clampNumberInput(value, 0)) }, property);
   }
 
   function setAngularVelocity(value: string) {
@@ -63,35 +69,35 @@
   <div class="grid grid-cols-2 gap-2">
     <NumberField
       id="forward-velocity"
-      label="Forward velocity (in/s)"
-      value={settings.forwardVelocity}
+      label="Forward velocity (cm/s)"
+      value={cm(settings.forwardVelocity, 1)}
       min={0}
       step={1}
-      onInput={(v) => setNumber(v, "forwardVelocity", 0)}
+      onInput={(v) => setMetric(v, "forwardVelocity")}
     />
     <NumberField
       id="strafe-velocity"
-      label="Strafe velocity (in/s)"
-      value={settings.strafeVelocity}
+      label="Strafe velocity (cm/s)"
+      value={cm(settings.strafeVelocity, 1)}
       min={0}
       step={1}
-      onInput={(v) => setNumber(v, "strafeVelocity", 0)}
+      onInput={(v) => setMetric(v, "strafeVelocity")}
     />
     <NumberField
       id="max-acceleration"
-      label="Max accel (in/s²)"
-      value={settings.maxAcceleration}
+      label="Max accel (cm/s²)"
+      value={cm(settings.maxAcceleration, 1)}
       min={0}
       step={1}
-      onInput={(v) => setNumber(v, "maxAcceleration", 0)}
+      onInput={(v) => setMetric(v, "maxAcceleration")}
     />
     <NumberField
       id="max-deceleration"
-      label="Max decel (in/s²)"
-      value={settings.maxDeceleration || settings.maxAcceleration}
+      label="Max decel (cm/s²)"
+      value={cm(settings.maxDeceleration || settings.maxAcceleration, 1)}
       min={0}
       step={1}
-      onInput={(v) => setNumber(v, "maxDeceleration", 0)}
+      onInput={(v) => setMetric(v, "maxDeceleration")}
     />
     <NumberField
       id="angular-velocity"

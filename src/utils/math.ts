@@ -1,12 +1,18 @@
 import type { BasePoint } from "../types";
-import { FIELD_SIZE } from "../config/defaults";
+import { activeField } from "../model/field";
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-export function clampFieldCoordinate(value: number): number {
-  return clamp(value, 0, FIELD_SIZE);
+/** Keep a point on the active field's floor. */
+export function clampFieldPoint<T extends BasePoint>(point: T): T {
+  const { width, height } = activeField();
+  return {
+    ...point,
+    x: clamp(point.x, 0, width),
+    y: clamp(point.y, 0, height),
+  };
 }
 
 export function distanceBetweenPoints(a: BasePoint, b: BasePoint): number {

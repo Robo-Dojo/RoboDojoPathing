@@ -1,4 +1,4 @@
-import { FIELD_SIZE } from "../config/defaults";
+import { activeField } from "./field";
 import type { ProjectDoc } from "../io/project";
 import type {
   BasePoint,
@@ -10,11 +10,14 @@ import type {
 /**
  * Pedro's `PoseFactory.mirrorX(axis)` reflects across the vertical line
  * x = axis: x → 2·axis − x and heading → 180° − heading. Code export emits
- * that call, so mirroring a document here has to give the same poses.
+ * that call, so mirroring a document here has to give the same poses. The
+ * axis is the middle of the active field.
  */
-export const MIRROR_AXIS = FIELD_SIZE / 2;
+export function mirrorAxis(): number {
+  return activeField().width / 2;
+}
 
-const mirrorX = (x: number) => 2 * MIRROR_AXIS - x;
+const mirrorX = (x: number) => 2 * mirrorAxis() - x;
 
 export function mirrorAngle(degrees: number): number {
   return 180 - degrees;

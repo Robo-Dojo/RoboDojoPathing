@@ -1,6 +1,9 @@
 <script lang="ts">
   import type { BasePoint, Settings } from "../types";
   import { FIELD_SIZE, LINE_WIDTH, type ColorScheme } from "../config/defaults";
+  import { frameCoord } from "../model/frame";
+  import { resolveRobotImage } from "../robots/catalog";
+  import { activeField } from "../model/field";
   import { gridSize, showGrid, snapToGrid } from "../stores";
   import {
     pointAt,
@@ -52,7 +55,7 @@
     scheme: ColorScheme;
     /** The field element, for exporting it as an image. */
     element?: HTMLDivElement;
-    /** The field's size on screen, in pixels. */
+    /** The field's width on screen, in pixels. */
     pixels?: number;
   }
 
@@ -70,16 +73,23 @@
 
   let stageWidth = $state(FIELD_SIZE);
   let stageHeight = $state(FIELD_SIZE);
+  let field = $derived(activeField());
+  // Fit the field's own shape into the stage (a field needn't be square).
   $effect.pre(() => {
-    pixels = Math.max(1, Math.floor(Math.min(stageWidth, stageHeight) - 16));
+    const fit = Math.min(
+      (stageWidth - 16) / field.width,
+      (stageHeight - 16) / field.height,
+    );
+    pixels = Math.max(1, Math.floor(field.width * fit));
   });
-  let viewport = $derived(createViewport(pixels));
+  let viewport = $derived(createViewport(pixels, field));
   let { x, y } = $derived(viewport);
+  let pixelHeight = $derived(viewport.height);
 
   let doc = $derived(project.doc);
   let obstaclesOn = $derived(Boolean(settings.experimentalFeatures?.obstacles));
   let fieldMapSrc = $derived(fieldMapSource(settings, scheme));
-  let robotImageSrc = $derived(settings.robotImage || "/robot.png");
+  let robotImageSrc = $derived(resolveRobotImage(settings.robotImage));
   let loadedFieldMap = $state("");
   let loadedRobotImage = $state("");
   let assetsReady = $derived(
@@ -315,7 +325,8 @@
       (event.currentTarget as Element).setPointerCapture(event.pointerId);
     } else if (editor.tool === "coordinate") {
       const { x: px, y: py } = snapped(point);
-      const text = `${px.toFixed(2)}, ${py.toFixed(2)}`;
+      const spot = { x: px, y: py };
+      const text = `${frameCoord(spot, "x", 1).toFixed(1)}, ${frameCoord(spot, "y", 1).toFixed(1)}`;
       void navigator.clipboard?.writeText(text);
       showToast(`Copied (${text})`, "success");
       editor.setTool("select");
@@ -376,28 +387,29 @@
       bind:this={element}
       class="relative overflow-clip rounded-lg bg-base select-none"
       role="application"
-      style={`width: ${pixels}px; height: ${pixels}px; max-width: 100%; max-height: 100%; aspect-ratio: 1 / 1; -webkit-touch-callout: none;`}
+      style={`width: ${pixels}px; height: ${pixelHeight}px; max-width: 100%; max-height: 100%; aspect-ratio: ${field.width} / ${field.height}; -webkit-touch-callout: none;`}
       oncontextmenu={onContextMenu}
     >
       <FieldMapImage
         src={fieldMapSrc}
         fieldMapName={settings.fieldMap}
+        {field}
         onSettled={() => (loadedFieldMap = fieldMapSrc)}
       />
 
       <svg
         class="pointer-events-none absolute inset-0 z-15"
-        viewBox={`0 0 ${FIELD_SIZE} ${FIELD_SIZE}`}
+        viewBox={`0 0 ${field.width} ${field.height}`}
         width={pixels}
-        height={pixels}
+        height={pixelHeight}
         aria-hidden="true"
       >
-        <g transform={`matrix(1 0 0 -1 0 ${FIELD_SIZE})`}>
+        <g transform={`matrix(1 0 0 -1 0 ${field.height})`}>
           {#each doc.fieldPoints as point, i (i)}
             <circle
               cx={point.x}
               cy={point.y}
-              r={(Math.max(0.6, point.radius ?? 2.2) * FIELD_SIZE) / pixels}
+              r={(Math.max(0.6, point.radius ?? 2.2) * field.width) / pixels}
               fill={point.color || FIELD_POINT_COLOR}
               opacity={Math.max(0, Math.min(1, point.opacity ?? 1))}
             />
@@ -411,9 +423,11 @@
           style={`left: ${x(editor.coordinateHover.x)}px; top: ${y(editor.coordinateHover.y)}px;`}
         >
           <span class="mr-1 text-primary">+</span>
-          {editor.coordinateHover.x.toFixed(2)}, {editor.coordinateHover.y.toFixed(
-            2,
-          )}
+          X {frameCoord(editor.coordinateHover, "x", 1).toFixed(1)}, Y {frameCoord(
+            editor.coordinateHover,
+            "y",
+            1,
+          ).toFixed(1)} cm
         </div>
       {/if}
 
@@ -469,9 +483,9 @@
           editor.tool !== "select" && "cursor-crosshair",
           drag && "cursor-grabbing",
         ]}
-        viewBox={`0 0 ${FIELD_SIZE} ${FIELD_SIZE}`}
+        viewBox={`0 0 ${field.width} ${field.height}`}
         width={pixels}
-        height={pixels}
+        height={pixelHeight}
         role="presentation"
         onpointerdown={onPointerDown}
         onpointermove={onPointerMove}
@@ -480,7 +494,7 @@
         onpointerleave={() => (editor.coordinateHover = null)}
         ondblclick={onDoubleClick}
       >
-        <g transform={`matrix(1 0 0 -1 0 ${FIELD_SIZE})`}>
+        <g transform={`matrix(1 0 0 -1 0 ${field.height})`}>
           {#if obstaclesOn}
             <Obstacles
               shapes={doc.shapes}

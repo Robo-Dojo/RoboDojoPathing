@@ -10,6 +10,7 @@
   import { confirmDialog } from "../dialog";
   import { showToast } from "../toast";
   import { PROJECT_VERSION, robotConfigOf } from "../../io";
+  import { cm, fromCm } from "../../config/units";
   import { setShapes, updateRobot } from "../../model/commands";
   import { useProject } from "../../state/project.svelte";
   import type { Theme, ThemeChoice } from "../../state/theme.svelte";
@@ -164,7 +165,7 @@
           <label class="flex flex-col gap-1">
             <span class={labelClass}>
               Custom field image (PNG, JPG or WEBP, square, all six tiles edge
-              to edge)
+              to edge, 366 × 366 cm)
             </span>
             <input
               type="file"
@@ -214,15 +215,19 @@
               <span class={labelClass}>
                 Spacing
                 <span class="font-mono tabular-nums">
-                  {prefs.onionLayerSpacing ?? 6}"
+                  {cm(prefs.onionLayerSpacing ?? fromCm(8), 0)} cm
                 </span>
               </span>
               <input
                 type="range"
-                min="2"
-                max="20"
+                min="5"
+                max="50"
                 step="1"
-                bind:value={prefs.onionLayerSpacing}
+                value={cm(prefs.onionLayerSpacing ?? fromCm(8), 0)}
+                oninput={(event) =>
+                  (prefs.onionLayerSpacing = fromCm(
+                    Number(event.currentTarget.value),
+                  ))}
               />
             </label>
             <label class="flex items-center gap-2">
@@ -385,14 +390,14 @@
     class="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs text-body"
   >
     <span>
-      Pedro Pathing Visualizer
-      <span class="font-mono">v{PROJECT_VERSION}</span> ·
+      <span class="font-semibold text-heading">RoboDojo #23205</span> ×
       <a
         class="underline-offset-2 hover:text-heading hover:underline"
         href="https://github.com/Pedro-Pathing/Visualizer"
         target="_blank"
-        rel="noreferrer">GitHub</a
+        rel="noreferrer">Pedro Pathing</a
       >
+      <span class="font-mono">v{PROJECT_VERSION}</span>
     </span>
     <Button
       size="sm"

@@ -26,7 +26,7 @@ import {
   toggleSnap,
 } from "./viewOptions";
 
-export type CodeFormat = "java" | "kotlin" | "points";
+export type CodeFormat = "waypoint" | "java" | "kotlin" | "points";
 
 /** Something the user can do, reachable from the palette and maybe a shortcut. */
 export interface Action {
@@ -315,6 +315,12 @@ export function createActions(deps: ActionDeps): Action[] {
         (prefs.value.autoCollapsePanels = !prefs.value.autoCollapsePanels),
     },
 
+    {
+      id: "export.waypoint",
+      group: "Export",
+      title: "Export Waypoint Trajectory (RoboDojo)",
+      run: () => deps.exportCode("waypoint"),
+    },
     {
       id: "export.java",
       group: "Export",

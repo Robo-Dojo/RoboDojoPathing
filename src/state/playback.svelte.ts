@@ -115,6 +115,43 @@ export class Playback {
     this.#controller.seekToPercent(percent);
   }
 
+  /** Put the robot at the end of path `lineId`'s drive, if it is driven. */
+  seekToEndOf(lineId: string) {
+    const event = this.prediction.timeline.find(
+      (entry) => entry.type === "travel" && entry.lineId === lineId,
+    );
+    if (!event || this.duration <= 0) return;
+    this.seek((event.endTime / this.duration) * 100);
+  }
+
+  /**
+   * Put the robot at Bézier parameter `t` (0 to 1) of the segment it is
+   * driving now. Does nothing while it waits.
+   */
+  seekToSegmentParameter(t: number) {
+    const timeline = this.prediction.timeline;
+    const seconds = this.seconds;
+    const event =
+      timeline.find(
+        (entry) => seconds >= entry.startTime && seconds <= entry.endTime,
+      ) ?? timeline[timeline.length - 1];
+    if (!event || event.type !== "travel" || this.duration <= 0) return;
+    const target = Math.min(Math.max(t, 0), 1);
+    const { startPoint, lines } = this.#project.doc;
+    const settings = this.#getSettings();
+    const tAt = (time: number) =>
+      robotPoseAt(time, timeline, startPoint, lines, settings).t ?? 0;
+    // t rises along the drive, so bisect the drive's time for it.
+    let low = event.startTime;
+    let high = event.endTime;
+    for (let i = 0; i < 40; i++) {
+      const mid = (low + high) / 2;
+      if (tAt(mid) < target) low = mid;
+      else high = mid;
+    }
+    this.seek((high / this.duration) * 100);
+  }
+
   reset() {
     this.#controller.reset();
     this.playing = false;

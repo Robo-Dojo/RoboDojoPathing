@@ -1,0 +1,16 @@
+{
+  "name": "RoboDojo Biobuzz v1",
+  "description": "BIOBUZZ 2026-27 robot, version 1.",
+  "image": "robot.png",
+  "length": 44.6,
+  "width": 35.6,
+  "drivetrainOffsetX": 0,
+  "drivetrainOffsetY": 0,
+  "safetyMargin": 2.54,
+  "forwardVelocity": 190.5,
+  "strafeVelocity": 165.1,
+  "maxAcceleration": 127,
+  "maxDeceleration": 127,
+  "turnRate": 1,
+  "friction": 0.1
+}

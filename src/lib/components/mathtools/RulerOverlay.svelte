@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { FIELD_SIZE } from "../../../config";
-  import { clamp } from "../../../utils/math";
+  import { formatCm } from "../../../config/units";
+  import { activeField } from "../../../model/field";
+  import { clampFieldPoint } from "../../../utils/math";
   import type { Axis } from "../../../view/viewport";
 
   interface Props {
@@ -11,8 +12,10 @@
 
   let { x, y, fieldElement }: Props = $props();
 
-  let rulerStart = $state({ x: 20, y: 72 });
-  let rulerEnd = $state({ x: 80, y: 72 });
+  // Starts across the middle of whichever field is shown.
+  const field = activeField();
+  let rulerStart = $state({ x: field.width * 0.15, y: field.height / 2 });
+  let rulerEnd = $state({ x: field.width * 0.55, y: field.height / 2 });
   let dragging: "start" | "end" | null = null;
 
   let rulerLength = $derived(
@@ -28,10 +31,10 @@
     if (!dragging) return;
 
     const rect = fieldElement.getBoundingClientRect();
-    const point = {
-      x: clamp(x.invert(event.clientX - rect.left), 0, FIELD_SIZE),
-      y: clamp(y.invert(event.clientY - rect.top), 0, FIELD_SIZE),
-    };
+    const point = clampFieldPoint({
+      x: x.invert(event.clientX - rect.left),
+      y: y.invert(event.clientY - rect.top),
+    });
 
     if (dragging === "start") rulerStart = point;
     else rulerEnd = point;
@@ -89,6 +92,6 @@
     class="field-label pointer-events-none font-semibold"
     text-anchor="middle"
   >
-    {rulerLength.toFixed(2)}"
+    {formatCm(rulerLength)}
   </text>
 </svg>

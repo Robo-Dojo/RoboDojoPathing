@@ -4,6 +4,7 @@
   import RobotImagePicker from "./RobotImagePicker.svelte";
   import { clampNumberInput } from "../../settings/numericSetting";
   import { updateRobot } from "../../../model/commands";
+  import { cm, fromCm } from "../../../config/units";
   import { useProject } from "../../../state/project.svelte";
 
   interface Props {
@@ -16,14 +17,17 @@
   const project = useProject();
   let robot = $derived(project.doc.robot);
 
-  function setNumber(
+  /** Lengths are typed in centimeters and stored in inches. */
+  function setLength(
     value: string,
     property: keyof RobotConfig,
-    min?: number,
-    max?: number,
+    minCm?: number,
+    maxCm?: number,
   ) {
     project.apply(
-      updateRobot({ [property]: clampNumberInput(value, min, max) }),
+      updateRobot({
+        [property]: fromCm(clampNumberInput(value, minCm, maxCm)),
+      }),
       { coalesce: `robot.${property}` },
     );
   }
@@ -33,50 +37,52 @@
   <div class="grid grid-cols-2 gap-2">
     <NumberField
       id="robot-length"
-      label="Length (in)"
-      value={robot.rLength}
+      label="Length (cm)"
+      description="Front to back, along the heading."
+      value={cm(robot.rLength)}
       min={1}
-      max={36}
+      max={92}
       step={0.5}
-      onInput={(v) => setNumber(v, "rLength", 1, 36)}
+      onInput={(v) => setLength(v, "rLength", 1, 92)}
     />
     <NumberField
       id="robot-width"
-      label="Width (in)"
-      value={robot.rWidth}
+      label="Width (cm)"
+      description="Side to side."
+      value={cm(robot.rWidth)}
       min={1}
-      max={36}
+      max={92}
       step={0.5}
-      onInput={(v) => setNumber(v, "rWidth", 1, 36)}
+      onInput={(v) => setLength(v, "rWidth", 1, 92)}
     />
   </div>
 
   <div class="grid grid-cols-2 gap-2">
     <NumberField
       id="robot-pivot-forward"
-      label="Drivetrain X Offset (in)"
-      value={robot.drivetrainOffsetX}
+      label="Drivetrain X offset (cm)"
+      value={cm(robot.drivetrainOffsetX ?? 0)}
       step={0.1}
-      onInput={(v) => setNumber(v, "drivetrainOffsetX")}
+      onInput={(v) => setLength(v, "drivetrainOffsetX")}
     />
     <NumberField
       id="robot-pivot-left"
-      label="Drivetrain Y offset (in)"
-      value={robot.drivetrainOffsetY}
+      label="Drivetrain Y offset (cm)"
+      value={cm(robot.drivetrainOffsetY ?? 0)}
       step={0.1}
-      onInput={(v) => setNumber(v, "drivetrainOffsetY")}
+      onInput={(v) => setLength(v, "drivetrainOffsetY")}
     />
-  </div>  
+  </div>
 
   <NumberField
     id="safety-margin"
-    label="Safety margin (in)"
+    label="Safety margin (cm)"
     description="Buffer kept around obstacles."
-    value={robot.safetyMargin}
+    value={cm(robot.safetyMargin)}
     min={0}
-    max={24}
+    max={61}
     step={0.5}
-    onInput={(v) => setNumber(v, "safetyMargin", 0, 24)}
+    onInput={(v) => setLength(v, "safetyMargin", 0, 61)}
   />
 
   <RobotImagePicker bind:settings />

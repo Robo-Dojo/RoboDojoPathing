@@ -1,6 +1,7 @@
 import { debounce } from "lodash";
 import type { BasePoint, Settings } from "../types";
 import { parseProject, serializeProject, type ProjectDoc } from "../io";
+import { LEGACY_PROJECT_UNITS } from "../config/units";
 import { updatePoint, type PointAddress } from "../model/commands";
 import { activePaths } from "../stores";
 import * as browserFileStore from "../utils/browserFileStore";
@@ -48,7 +49,9 @@ export class Overlays {
       .entries()) {
       try {
         const text = await browserFileStore.readFile(filePath);
-        const result = parseProject(text, this.#project.doc.robot);
+        const result = parseProject(text, this.#project.doc.robot, {
+          legacyUnits: LEGACY_PROJECT_UNITS,
+        });
         if (result.ok) {
           loaded.push({
             filePath,

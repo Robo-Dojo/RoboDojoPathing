@@ -117,7 +117,7 @@
 {#if isMobileBlocked}
   <MobileBlocked />
 {:else}
-  <TopBar {actions} />
+  <TopBar {actions} {prefs} />
   <AppDialogs
     bind:this={appDialogs}
     {dialogs}

@@ -6,20 +6,23 @@
 // images, the GIF worker) keeps its name across builds, so it is served from
 // cache while a fresh copy is fetched for the next load. A new build therefore
 // needs no VERSION bump; bump it only to drop the cache entirely.
-const VERSION = "v8";
-const CACHE_NAME = `pedro-visualizer-${VERSION}`;
+const VERSION = "v3";
+const CACHE_NAME = `robodojo-pathing-${VERSION}`;
 
 const PRECACHE = [
   "/",
   "/manifest.webmanifest",
   "/favicon.ico",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/apple-touch-icon.png",
   "/fields/centerstage.webp",
   "/fields/intothedeep.webp",
   "/fields/decode.webp",
   "/fields/biobuzz-dark.webp",
   "/fields/biobuzz-light.webp",
   "/robot.png",
-  "/logo-duck.svg",
+  "/Logo.png",
 ];
 
 self.addEventListener("install", (event) => {

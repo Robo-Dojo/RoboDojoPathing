@@ -2,14 +2,14 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Shared with the Pedro docs and AutoTune */
+/* RoboDojo #23205: blue accent on navy, in place of Pedro's pink */
 @theme {
-  --color-primary: #c2427c;
+  --color-primary: #3b82f6;
   --color-danger: #e60026;
   --color-warning: #f59e0b;
   --color-success: #22c55e;
   --color-accent-foreground: #fafafa;
-  --color-surface-dark: #16161c;
+  --color-surface-dark: #0a1628;
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -20,21 +20,21 @@
   --body: #737373;
   --heading: #030303;
   --gradient-base:
-    radial-gradient(60% 40% at 50% 0, #fe55a20f, #0000),
-    radial-gradient(40% 30% at 80%, #fe55a208, #0000);
+    radial-gradient(60% 40% at 50% 0, #3b82f60f, #0000),
+    radial-gradient(40% 30% at 80%, #3b82f608, #0000);
   color-scheme: light;
 }
 
 .dark {
-  --base: #0f0f14;
+  --base: #060d1a;
   --surface: var(--color-surface-dark);
-  --border: #80808033;
+  --border: #3b82f62e;
   --body: #999999;
   --heading: #fafafa;
   --gradient-base:
-    radial-gradient(60% 40% at 50% 0, #fe55a214, #0000),
-    radial-gradient(40% 30% at 80%, #fe55a20a, #0000),
-    radial-gradient(40% 30% at 10% 60%, #fe55a208, #0000);
+    radial-gradient(60% 40% at 50% 0, #3b82f61f, #0000),
+    radial-gradient(40% 30% at 80%, #1e50a014, #0000),
+    radial-gradient(40% 30% at 10% 60%, #0d1f3c80, #0000);
   color-scheme: dark;
 }
 

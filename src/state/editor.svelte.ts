@@ -32,16 +32,23 @@ import {
 } from "../lib/optimizer/optimizer";
 import { showToast } from "../lib/toast";
 import type { ProjectStore } from "./project.svelte";
+import { activeField } from "../model/field";
+import { frameCoord } from "../model/frame";
 
 export type Tool = "select" | "pen" | "coordinate";
 
-/** Inches from the field's middle third, where generated points land. */
-function randomFieldCoordinate(): number {
-  return 36 + Math.random() * 72;
+/** A point in the active field's middle half, where generated points land. */
+function randomFieldPoint(): BasePoint {
+  const { width, height } = activeField();
+  return {
+    x: width / 4 + Math.random() * (width / 2),
+    y: height / 4 + Math.random() * (height / 2),
+  };
 }
 
-function formatPathPoint(value: number): string {
-  return Number.isInteger(value) ? value.toFixed(0) : value.toFixed(1);
+/** A RoboDojo-frame coordinate (cm) for the path list. */
+function formatPathPoint(shown: number): string {
+  return Number.isInteger(shown) ? shown.toFixed(0) : shown.toFixed(1);
 }
 
 /** What is selected and which tool is active, plus the edits that act on them. */
@@ -126,8 +133,8 @@ export class EditorState {
           id: node.id,
           name: node.name || `Path ${segmentNumber}`,
           kind: "atomic" as const,
-          x: formatPathPoint(node.endPoint.x),
-          y: formatPathPoint(node.endPoint.y),
+          x: formatPathPoint(frameCoord(node.endPoint, "x", 1)),
+          y: formatPathPoint(frameCoord(node.endPoint, "y", 1)),
         };
       });
     return build(this.#project.doc.lines);
@@ -218,11 +225,8 @@ export class EditorState {
   }
 
   addPath() {
-    const segment = createSegment(
-      randomFieldCoordinate(),
-      randomFieldCoordinate(),
-      { reverse: true },
-    );
+    const point = randomFieldPoint();
+    const segment = createSegment(point.x, point.y, { reverse: true });
     this.#project.apply(addSegment(segment));
     this.select([segment.id]);
     this.selectedPointIndex = 0;
@@ -248,10 +252,7 @@ export class EditorState {
   addControlPoint(at?: BasePoint) {
     const target = this.#targetSegment();
     if (!target) return;
-    const controlPoints = [
-      ...target.controlPoints,
-      at ?? { x: randomFieldCoordinate(), y: randomFieldCoordinate() },
-    ];
+    const controlPoints = [...target.controlPoints, at ?? randomFieldPoint()];
     this.#project.apply(
       updateSegment(target.id, (segment) => ({ ...segment, controlPoints })),
     );
@@ -437,8 +438,12 @@ export class EditorState {
             lineId,
             result,
           );
-          if (optimized) this.#project.apply(setLines(normalizePaths(optimized)));
-          if (!optimized || (result as { changed?: unknown })?.changed === false)
+          if (optimized)
+            this.#project.apply(setLines(normalizePaths(optimized)));
+          if (
+            !optimized ||
+            (result as { changed?: unknown })?.changed === false
+          )
             unchanged.push(lineId);
         }),
       );

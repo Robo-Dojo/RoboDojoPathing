@@ -9,7 +9,16 @@ import {
 
 const FIXTURE_DIR = join(import.meta.dirname, "../fixtures/projects");
 
-export const DEFAULT_ROBOT = robotConfigOf(DEFAULT_SETTINGS);
+/**
+ * The fixtures predate RoboDojo's own robot defaults (44.6 × 35.6 cm), so they
+ * load with upstream's 16" square robot and the goldens stay comparable with
+ * upstream's.
+ */
+export const DEFAULT_ROBOT = robotConfigOf({
+  ...DEFAULT_SETTINGS,
+  rLength: 16,
+  rWidth: 16,
+});
 
 export interface Fixture {
   name: string;

@@ -11,6 +11,7 @@ import { currentFilePath } from "../stores";
 import type { Overlays } from "./overlays.svelte";
 import type { Prefs } from "./prefs.svelte";
 import type { ProjectStore } from "./project.svelte";
+import { resolveRobotImage } from "../robots/catalog";
 
 /** Progress of a GIF export, shown in a dialog while it runs. */
 export class GifExport {
@@ -53,7 +54,7 @@ export class GifExport {
       const blob = await renderPathGif({
         paths: this.#paths(),
         fieldImageSrc,
-        robotImageSrc: this.#prefs.settings.robotImage || "/robot.png",
+        robotImageSrc: resolveRobotImage(this.#prefs.settings.robotImage),
         fieldPixels,
         shouldCancel: () => this.#cancelled,
         onProgress: (progress) => {

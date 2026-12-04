@@ -1,10 +1,9 @@
-import { FIELD_SIZE } from "../../config";
-
 export const PEDRO_API = {
   factoryVar: "poseFactory",
 
-  poseFactory(mirrorHorizontally: boolean): string {
-    const mirror = mirrorHorizontally ? `.mirrorX(${FIELD_SIZE / 2})` : "";
+  /** `mirrorAxis` is already in the exported unit, as a literal. */
+  poseFactory(mirrorAxis: string | null): string {
+    const mirror = mirrorAxis !== null ? `.mirrorX(${mirrorAxis})` : "";
     return `PoseFactory.degrees()${mirror}`;
   },
 

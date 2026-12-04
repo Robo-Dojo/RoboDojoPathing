@@ -2,6 +2,7 @@
   import { Pause, Play, Repeat } from "@lucide/svelte";
   import type { Obstacle } from "../model/collision";
   import { formatTime } from "../utils";
+  import { cm } from "../config/units";
   import { useProject } from "../state/project.svelte";
   import { usePlayback } from "../state/playback.svelte";
   import IconButton from "../lib/components/ui/IconButton.svelte";
@@ -103,6 +104,6 @@
   <div class="font-mono text-xs whitespace-nowrap text-body tabular-nums">
     <span class="text-heading">{formatTime(playback.seconds)}</span>
     / {formatTime(playback.duration)}
-    · {playback.prediction.totalDistance.toFixed(0)} in
+    · {cm(playback.prediction.totalDistance, 0).toFixed(0)} cm
   </div>
 </div>

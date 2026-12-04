@@ -1,7 +1,14 @@
 <script lang="ts">
   import { Lock, LockOpen, Plus, Trash2, X } from "@lucide/svelte";
   import type { AtomicPath, BasePoint, Path, Settings } from "../../types";
-  import { FIELD_SIZE } from "../../config";
+  import { cm } from "../../config/units";
+  import {
+    FRAME_DESCRIPTION,
+    frameAxisLength,
+    frameCoord,
+    patchFromFrame,
+  } from "../../model/frame";
+  import { activeField } from "../../model/field";
   import { gridSize, showGrid, snapToGrid } from "../../stores";
   import { updatePathById, updatePoint } from "../../model/commands";
   import {
@@ -35,6 +42,7 @@
   );
   let index = $derived(editor.selectedPointIndex);
   let step = $derived($snapToGrid && $showGrid ? $gridSize : 0.1);
+  let field = $derived(activeField());
   let isOnlyPath = $derived(atomicSegments(project.doc.lines).length <= 1);
   /** A through-curve's inner points replace its control points. */
   let throughPoints = $derived(
@@ -84,6 +92,7 @@
     );
   }
 
+  /** Coordinates are typed as RoboDojo-frame centimeters and stored in inches. */
   const numberFrom = (input: HTMLInputElement) => {
     const value = parseFloat(input.value);
     return Number.isNaN(value) ? null : value;
@@ -151,7 +160,9 @@
 
   <div class="flex flex-col gap-1.5">
     <div class="flex items-center justify-between">
-      <span class={labelClass}>Points</span>
+      <span class={labelClass} title={FRAME_DESCRIPTION}>
+        Points (X, Y cm)
+      </span>
       {#if !throughPoints}
         <Button
           size="sm"
@@ -187,15 +198,17 @@
             ]}
             type="number"
             min="0"
-            max={FIELD_SIZE}
+            max={cm(frameAxisLength(axis, field))}
             {step}
             aria-label={`${row.label} ${axis.toUpperCase()}`}
-            value={Number(row.point[axis].toFixed(2))}
+            value={frameCoord(row.point, axis, 2, field)}
             disabled={locked}
             onfocus={() => (editor.selectedPointIndex = row.index)}
             oninput={(event) => {
               const value = numberFrom(event.currentTarget);
-              if (value !== null) movePoint(row.index, { [axis]: value });
+              if (value !== null) {
+                movePoint(row.index, patchFromFrame(axis, value, field));
+              }
             }}
           />
         {/each}

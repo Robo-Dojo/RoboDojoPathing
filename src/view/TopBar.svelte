@@ -7,12 +7,15 @@
   import Menu from "../lib/components/ui/Menu.svelte";
   import type { MenuEntry } from "../lib/components/ui/menu";
   import { actionById, menuItem, type Action } from "./actions";
+  import type { Prefs } from "../state/prefs.svelte";
+  import RobotPicker from "./RobotPicker.svelte";
 
   interface Props {
     actions: Action[];
+    prefs: Prefs;
   }
 
-  let { actions }: Props = $props();
+  let { actions, prefs }: Props = $props();
 
   const project = useProject();
   const action = (id: string) => actionById(actions, id);
@@ -35,6 +38,8 @@
   );
   let exportEntries = $derived(
     items(
+      "export.waypoint",
+      "separator",
       "export.java",
       "export.kotlin",
       "export.points",
@@ -53,9 +58,16 @@
 >
   <div class="flex min-w-0 items-center gap-3">
     <div class="flex items-center gap-2 pr-2">
-      <img src="/logo-duck.svg" alt="" class="size-6" draggable="false" />
-      <span class="text-sm font-semibold whitespace-nowrap text-heading">
-        Pedro Pathing Visualizer
+      <img
+        src="/Logo.png"
+        alt="RoboDojo"
+        class="h-7 w-auto rounded bg-white px-1"
+        draggable="false"
+      />
+      <span
+        class="text-sm font-bold tracking-wide whitespace-nowrap text-primary"
+      >
+        #23205
       </span>
     </div>
     <Menu label="File" entries={fileEntries} />
@@ -74,6 +86,10 @@
         <span class="text-primary" title="Unsaved changes">•</span>
       {/if}
     </button>
+  </div>
+
+  <div class="absolute left-1/2 -translate-x-1/2">
+    <RobotPicker {prefs} />
   </div>
 
   <div class="flex items-center gap-1">

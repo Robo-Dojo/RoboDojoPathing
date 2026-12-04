@@ -5,11 +5,8 @@ import type {
   Settings,
   StartPose,
 } from "../../types";
-import {
-  FIELD_IMAGE_OVERHANG,
-  FIELD_SIZE,
-  LINE_WIDTH,
-} from "../../config/defaults";
+import { LINE_WIDTH } from "../../config/defaults";
+import { activeField } from "../../model/field";
 import { robotPoseAt } from "../../sim/pose";
 import { robotBodyCenter } from "../../utils/geometry";
 import { exportAsGif } from "../../utils/gifExporter";
@@ -39,7 +36,7 @@ export interface GifRequest {
   paths: GifPath[];
   fieldImageSrc: string;
   robotImageSrc: string;
-  /** The on-screen field size in pixels; the GIF is a fixed fraction of it. */
+  /** The on-screen field width in pixels; the GIF is a fixed fraction of it. */
   fieldPixels: number;
   onProgress?: (progress: number) => void;
   shouldCancel?: () => boolean;
@@ -50,10 +47,12 @@ export interface GifRequest {
  * from the simulated poses, so it never depends on what the screen shows.
  */
 export async function renderPathGif(request: GifRequest): Promise<Blob> {
-  const size = Math.max(1, Math.floor(request.fieldPixels * GIF_EXPORT_SCALE));
-  const pixelsPerInch = size / FIELD_SIZE;
+  const field = activeField();
+  const width = Math.max(1, Math.floor(request.fieldPixels * GIF_EXPORT_SCALE));
+  const pixelsPerInch = width / field.width;
+  const height = Math.max(1, Math.round(field.height * pixelsPerInch));
   const toX = (inches: number) => inches * pixelsPerInch;
-  const toY = (inches: number) => size - inches * pixelsPerInch;
+  const toY = (inches: number) => height - inches * pixelsPerInch;
 
   const loadImage = createImageLoader();
   const [fieldImage, robotImage] = await Promise.all([
@@ -64,17 +63,17 @@ export async function renderPathGif(request: GifRequest): Promise<Blob> {
   ]);
 
   const background = document.createElement("canvas");
-  background.width = size;
-  background.height = size;
+  background.width = width;
+  background.height = height;
   const backgroundContext = background.getContext("2d");
   if (!backgroundContext) throw new Error("Failed to get canvas context");
-  const overhang = toX(FIELD_IMAGE_OVERHANG);
+  const overhang = toX(field.imageOverhang);
   backgroundContext.drawImage(
     fieldImage,
     -overhang,
     -overhang,
-    size + 2 * overhang,
-    size + 2 * overhang,
+    width + 2 * overhang,
+    height + 2 * overhang,
   );
   for (const path of request.paths) {
     drawPathLayer(backgroundContext, path, toX, toY, toX(LINE_WIDTH));
@@ -92,15 +91,15 @@ export async function renderPathGif(request: GifRequest): Promise<Blob> {
   if (duration <= 0) throw new Error("Path duration is too short to export.");
 
   return exportAsGif({
-    width: size,
-    height: size,
+    width,
+    height,
     duration: duration * 1000,
     fps: GIF_EXPORT_FPS,
     quality: GIF_EXPORT_QUALITY,
     shouldCancel: request.shouldCancel,
     onProgress: request.onProgress,
     onDrawFrame: (context, _width, _height, _frame, _frames, percent) => {
-      context.drawImage(background, 0, 0, size, size);
+      context.drawImage(background, 0, 0, width, height);
       const seconds = (percent / 100) * duration;
       request.paths.forEach((path, index) => {
         const timeline = timelines[index];

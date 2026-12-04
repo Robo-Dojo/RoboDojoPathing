@@ -8,8 +8,8 @@ import {
   snapToGrid,
 } from "../stores";
 
-/** Grid spacings in inches, in the order the grid button steps through them. */
-export const GRID_SIZES = [1, 3, 6, 12];
+/** Grid spacings in centimeters, in the order the grid button steps through them. */
+export const GRID_SIZES = [5, 10, 15, 30, 60];
 
 /** Step to the next grid size; after the largest, hide the grid. */
 export function cycleGrid() {

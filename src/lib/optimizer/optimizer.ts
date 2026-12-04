@@ -1,5 +1,5 @@
 import type { Path, Settings, Shape, StartPose } from "../../types";
-import { FIELD_SIZE } from "../../config/defaults";
+import { activeField } from "../../model/field";
 import type { ProjectDoc } from "../../io/project";
 import { findCollisions, MARGIN_RAMP } from "../../model/collision";
 import { calculateVisualizationPathTime } from "../../utils/timeCalculator";
@@ -66,7 +66,8 @@ export function optimizeBlocker(
   settings: Settings,
 ): string | null {
   if (line.locked) return "Path is locked";
-  if (line.throughPoints?.length) return "Through-curves can't be optimized yet";
+  if (line.throughPoints?.length)
+    return "Through-curves can't be optimized yet";
   if (!line.controlPoints.length) return "Add a control point to optimize";
   if (line.controlPoints.length > MAX_CONTROL_POINTS)
     return `The optimizer takes at most ${MAX_CONTROL_POINTS} control points`;
@@ -126,7 +127,9 @@ export function buildOptimizationPayload(
     robot_width: settings.rLength,
     robot_height: settings.rWidth,
     min_coord_field: 0,
-    max_coord_field: FIELD_SIZE,
+    // The optimizer takes one square bound; a taller field's walls still
+    // count as collisions here.
+    max_coord_field: Math.max(activeField().width, activeField().height),
     interpolation:
       line.heading.type === "tangential"
         ? "tangent"

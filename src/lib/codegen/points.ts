@@ -1,9 +1,14 @@
 import type { BasePoint, Path, StartPose } from "../../types";
 import { atomicSegments } from "../../utils/pathTraversal";
 
+/**
+ * `output` turns an internal point into the exported one; by default it is
+ * written as is, in inches and Pedro's frame.
+ */
 export function generatePointsArray(
   startPoint: StartPose,
   paths: Path[],
+  output: (point: BasePoint) => BasePoint = (point) => point,
 ): string {
   const points: BasePoint[] = [startPoint];
 
@@ -15,6 +20,7 @@ export function generatePointsArray(
   });
 
   const pointsString = points
+    .map(output)
     .map((point) => `(${coordinate(point.x)}, ${coordinate(point.y)})`)
     .join(", ");
 

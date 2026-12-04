@@ -2,7 +2,7 @@ export type ThemeChoice = "light" | "dark" | "system";
 
 /** The same key the other Pedro web apps store their theme under. */
 const STORAGE_KEY = "theme";
-const THEME_COLORS = { light: "#fafafa", dark: "#0f0f14" };
+const THEME_COLORS = { light: "#fafafa", dark: "#060d1a" };
 
 function storedChoice(): ThemeChoice {
   try {

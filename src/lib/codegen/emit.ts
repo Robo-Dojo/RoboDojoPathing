@@ -87,18 +87,31 @@ export function pathExpression(path: PathDecl, spec: LanguageSpec): string {
 }
 
 export function emitPoseFields(model: ExportModel, spec: LanguageSpec): string {
+  const { mirrorHorizontally, mirrorAxis, lengthScale, poseTransform } =
+    model.options;
   const out: string[] = [];
   out.push(
     spec.poseFactoryField(
-      PEDRO_API.poseFactory(model.options.mirrorHorizontally),
+      PEDRO_API.poseFactory(
+        mirrorHorizontally
+          ? spec.numberLiteral(mirrorAxis * lengthScale)
+          : null,
+      ),
     ),
   );
   out.push("");
   model.poses.forEach((pose) => {
+    const written = poseTransform
+      ? poseTransform(pose)
+      : {
+          x: pose.x * lengthScale,
+          y: pose.y * lengthScale,
+          headingDeg: pose.headingDeg,
+        };
     const args = PEDRO_API.pose(
-      spec.numberLiteral(pose.x),
-      spec.numberLiteral(pose.y),
-      spec.numberLiteral(pose.headingDeg),
+      spec.numberLiteral(written.x),
+      spec.numberLiteral(written.y),
+      spec.numberLiteral(written.headingDeg),
     );
     out.push(spec.poseField(pose.varName, args));
   });

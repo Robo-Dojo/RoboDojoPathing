@@ -11,11 +11,14 @@
     generateKotlinCode,
     generatePointsArray,
     generateSequentialCommandCode,
+    generateWaypointTrajectoryCode,
   } from "../codegen";
+  import { CM_PER_INCH } from "../../config/units";
+  import { FRAME_DESCRIPTION, toFrame } from "../../model/frame";
   import { highlight, type CodeLanguage } from "../highlight";
   import { pathStem } from "../../utils/filename";
 
-  type Format = "java" | "kotlin" | "points" | "sequential";
+  type Format = "waypoint" | "java" | "kotlin" | "points" | "sequential";
   type Mode = "full" | "class" | "coordinates";
 
   interface Props {
@@ -33,12 +36,14 @@
   }: Props = $props();
 
   const TITLES: Record<Format, string> = {
+    waypoint: "Waypoint Trajectory (RoboDojo)",
     java: "Java code",
     kotlin: "Kotlin code",
     points: "Points array",
     sequential: "Sequential command",
   };
   const LANGUAGES: Record<Format, CodeLanguage> = {
+    waypoint: "java",
     java: "java",
     kotlin: "kotlin",
     points: "text",
@@ -55,20 +60,27 @@
 
   let hasCodeOptions = $derived(format === "java" || format === "kotlin");
 
+  // Everything is exported like it is shown: centimeters in Pedro's frame.
+
   async function generate(): Promise<string> {
     switch (format) {
+      case "waypoint":
+        return generateWaypointTrajectoryCode(startPoint, lines);
       case "java":
-        return generateJavaCode(startPoint, lines, mode, mirror);
+        return generateJavaCode(startPoint, lines, mode, mirror, CM_PER_INCH);
       case "kotlin":
-        return generateKotlinCode(startPoint, lines, mode, mirror);
+        return generateKotlinCode(startPoint, lines, mode, mirror, CM_PER_INCH);
       case "points":
-        return generatePointsArray(startPoint, lines);
+        return generatePointsArray(startPoint, lines, (point) =>
+          toFrame(point),
+        );
       case "sequential":
         return generateSequentialCommandCode(
           startPoint,
           lines,
           className,
           sequence,
+          CM_PER_INCH,
         );
     }
   }
@@ -123,6 +135,9 @@
   >
     <h2 id="export-title" class="mr-auto text-base font-semibold text-heading">
       {TITLES[format]}
+      <span class="ml-1 text-xs font-normal text-body">
+        (cm; {FRAME_DESCRIPTION}; 0° = right)
+      </span>
     </h2>
     {#if hasCodeOptions}
       <label class="flex items-center gap-2">

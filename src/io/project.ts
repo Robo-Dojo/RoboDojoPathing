@@ -1,7 +1,8 @@
+import { defaultStartPoint } from "../model/startPose";
 import {
   getDefaultPaths,
   getDefaultShapes,
-  getDefaultStartPoint,
+  fieldSpecFor,
 } from "../config/defaults";
 import type {
   FieldPoint,
@@ -22,8 +23,21 @@ import {
 } from "../utils/normalize";
 import { compareVersions, isRecord, migrateProject } from "./migrations";
 import { normalizeRobotConfig } from "./robot";
+import { scaleDocPositions, scaleRobotRecord } from "./legacyUnits";
+import { CM_PER_INCH } from "../config/units";
 
 export const PROJECT_VERSION = "2.0.0";
+
+/** Files from before this version may be in another unit; see `ParseOptions`. */
+const INCH_FILES_SINCE = "2.0.0";
+
+export interface ParseOptions {
+  /**
+   * The unit of files saved before 2.0.0. RoboDojo's previous visualizer
+   * saved centimeters; upstream Pedro files are inches (the default).
+   */
+  legacyUnits?: "in" | "cm";
+}
 
 export interface ProjectDoc {
   startPoint: StartPose;
@@ -47,6 +61,7 @@ export type LoadResult =
 export function parseProject(
   text: string,
   robotFallback: RobotConfig,
+  options: ParseOptions = {},
 ): LoadResult {
   let raw: unknown;
   try {
@@ -54,12 +69,13 @@ export function parseProject(
   } catch {
     return { ok: false, error: "This file isn't valid JSON." };
   }
-  return projectFromJson(raw, robotFallback);
+  return projectFromJson(raw, robotFallback, options);
 }
 
 export function projectFromJson(
   raw: unknown,
   robotFallback: RobotConfig,
+  options: ParseOptions = {},
 ): LoadResult {
   if (!isRecord(raw) || !isRecord(raw.startPoint) || !raw.lines) {
     return {
@@ -78,9 +94,19 @@ export function projectFromJson(
     );
   }
 
+  const legacyCm =
+    options.legacyUnits === "cm" &&
+    !(
+      typeof raw.version === "string" &&
+      compareVersions(raw.version, INCH_FILES_SINCE) >= 0
+    );
+  // Scale from centimeters to inches.
+  const factor = 1 / CM_PER_INCH;
+
   const project = migrateProject(raw);
+  if (legacyCm) project.robot = scaleRobotRecord(project.robot, factor);
   const lines = normalizePaths(project.lines as StoredPath[]);
-  const doc: ProjectDoc = {
+  let doc: ProjectDoc = {
     startPoint: normalizeStartPose(project.startPoint as StoredStartPose),
     lines,
     shapes: normalizeShapes(project.shapes),
@@ -91,6 +117,12 @@ export function projectFromJson(
       ? project.activePaths.filter((path) => typeof path === "string")
       : [],
   };
+  if (legacyCm) {
+    doc = scaleDocPositions(doc, factor);
+    warnings.push(
+      "Opened a file from the previous RoboDojo visualizer; its centimeter coordinates were converted.",
+    );
+  }
   return { ok: true, doc, warnings };
 }
 
@@ -109,9 +141,10 @@ export function createDefaultProject(
   robot: RobotConfig,
   fieldMap: string,
 ): ProjectDoc {
+  const field = fieldSpecFor(fieldMap);
   const lines = normalizePaths(getDefaultPaths());
   return {
-    startPoint: getDefaultStartPoint(),
+    startPoint: defaultStartPoint(robot, field),
     lines,
     shapes: getDefaultShapes(fieldMap),
     sequence: deriveSequence({}, lines),

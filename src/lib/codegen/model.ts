@@ -8,12 +8,14 @@ import {
 import { headingCall } from "./heading";
 import { IdentifierAllocator, toClassName } from "./identifiers";
 import { PEDRO_API } from "./pedroApi";
+import { mirrorAxis } from "../../model/mirror";
 import type {
   ExportModel,
   ExportOptions,
   PathDecl,
   PathExpr,
   PoseDecl,
+  PoseOutput,
   SequenceStep,
 } from "./types";
 
@@ -22,6 +24,8 @@ export interface BuildModelInput {
   lines: Path[];
   sequence?: SequenceItem[];
   mirrorHorizontally?: boolean;
+  /** How poses are written; inches as they are when absent. */
+  output?: PoseOutput;
   className?: string | null;
   packageName?: string;
 }
@@ -37,7 +41,13 @@ export function buildExportModel(input: BuildModelInput): ExportModel {
   const lines = atomicSegments(input.lines);
 
   const options: ExportOptions = {
-    mirrorHorizontally: !!input.mirrorHorizontally,
+    // Pedro's mirror reflects across x in its own frame, so it is off when
+    // poses are rewritten into another frame.
+    mirrorHorizontally:
+      !!input.mirrorHorizontally && typeof input.output !== "function",
+    mirrorAxis: mirrorAxis(),
+    lengthScale: typeof input.output === "number" ? input.output : 1,
+    poseTransform: typeof input.output === "function" ? input.output : null,
     className: toClassName(input.className, "AutoPath"),
     packageName: input.packageName || DEFAULT_PACKAGE,
   };

@@ -1,7 +1,30 @@
 export type ExportMode = "full" | "class" | "coordinates";
 
+/** A pose as written: position and heading in degrees. */
+export interface PoseValue {
+  x: number;
+  y: number;
+  headingDeg: number;
+}
+
+/**
+ * How poses are written: a number scales lengths from internal inches (1
+ * writes inches, 2.54 centimeters); a function rewrites the whole pose, e.g.
+ * into the RoboDojo frame.
+ */
+export type PoseOutput = number | ((pose: PoseValue) => PoseValue);
+
 export interface ExportOptions {
   mirrorHorizontally: boolean;
+  /** Where mirroring reflects, in inches: the middle of the field. */
+  mirrorAxis: number;
+  /**
+   * Exported length per internal inch: 1 writes inches, 2.54 centimeters.
+   * Poses are kept in inches in the model and scaled as they are written.
+   */
+  lengthScale: number;
+  /** Rewrites each pose as it is written; mirroring is off when set. */
+  poseTransform: ((pose: PoseValue) => PoseValue) | null;
   className: string;
   packageName: string;
 }

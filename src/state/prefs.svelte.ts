@@ -1,6 +1,6 @@
 import { debounce } from "lodash";
 import type { Settings } from "../types";
-import { DEFAULT_SETTINGS } from "../config/defaults";
+import { DEFAULT_SETTINGS, fieldSpecFor } from "../config/defaults";
 import { robotConfigOf } from "../io";
 import {
   loadSettings,
@@ -8,6 +8,7 @@ import {
   saveSettings,
 } from "../utils/settingsPersistence";
 import type { ProjectStore } from "./project.svelte";
+import { setFieldSource } from "../model/field";
 
 /**
  * The user's preferences. The robot settings stored with them are only the
@@ -28,6 +29,9 @@ export class Prefs {
       (settings: Settings) => saveSettings(settings),
       1000,
     );
+    // Reading the field map here keeps anything reactive that asks for the
+    // active field in step with the chosen map.
+    setFieldSource(() => fieldSpecFor(this.value.fieldMap));
     $effect(() => {
       persist(this.settings);
     });

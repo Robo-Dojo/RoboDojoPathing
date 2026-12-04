@@ -33,7 +33,9 @@
   aria-orientation="vertical"
 >
   <IconButton
-    label={$showGrid ? `Grid: ${$gridSize}" (G for the next size)` : "Grid (G)"}
+    label={$showGrid
+      ? `Grid: ${$gridSize} cm (G for the next size)`
+      : "Grid (G)"}
     active={$showGrid}
     onclick={cycleGrid}
     class="relative"

@@ -22,6 +22,18 @@
     segmentSupportsReverse,
     validatePiecewiseHeadingInterpolation,
   } from "../../utils/headingInterpolation";
+  import {
+    frameCoord,
+    headingFromFrame,
+    headingToFrame,
+    patchFromFrame,
+  } from "../../model/frame";
+
+  /** Pedro degrees shown in the RoboDojo frame, and typed back. */
+  const shownDeg = (degrees: number) =>
+    Number(headingToFrame(degrees).toFixed(1));
+  const typedDeg = (input: HTMLInputElement) =>
+    headingFromFrame(Number(input.value));
 
   interface Props {
     config: PiecewiseHeadingInterpolation;
@@ -291,6 +303,19 @@
     commitConfig(normalized);
   }
 
+  const targetOf = (segment: PiecewiseHeadingSegment) =>
+    segment.parameters?.point ?? { x: 0, y: 0 };
+
+  /** A facing-point target typed as RoboDojo-frame centimeters. */
+  function setTarget(index: number, axis: "x" | "y", input: HTMLInputElement) {
+    const value = parseFloat(input.value);
+    if (Number.isNaN(value)) return;
+    const point = { ...targetOf(segments[index]) };
+    updateSegment(index, {
+      parameters: { point: { ...point, ...patchFromFrame(axis, value) } },
+    });
+  }
+
   function setInterpolationType(
     index: number,
     interpolationType: PiecewiseHeadingInterpolationType,
@@ -527,8 +552,10 @@
                     step="1"
                     class={numberFieldClass}
                     value={segment.continueFromPrevious
-                      ? (linkedStart?.toFixed(1) ?? "")
-                      : (segment.parameters?.startDeg ?? 0)}
+                      ? linkedStart === null
+                        ? ""
+                        : shownDeg(linkedStart)
+                      : shownDeg(segment.parameters?.startDeg ?? 0)}
                     readonly={segment.continueFromPrevious}
                     placeholder={segment.continueFromPrevious
                       ? "follows the path"
@@ -540,7 +567,7 @@
                     onchange={(event) =>
                       updateSegment(index, {
                         parameters: {
-                          startDeg: Number(event.currentTarget.value),
+                          startDeg: typedDeg(event.currentTarget),
                         },
                       })}
                   />
@@ -551,12 +578,12 @@
                     type="number"
                     step="1"
                     class={numberFieldClass}
-                    value={segment.parameters?.endDeg ?? 0}
+                    value={shownDeg(segment.parameters?.endDeg ?? 0)}
                     disabled={locked}
                     onchange={(event) =>
                       updateSegment(index, {
                         parameters: {
-                          endDeg: Number(event.currentTarget.value),
+                          endDeg: typedDeg(event.currentTarget),
                         },
                       })}
                   />
@@ -570,8 +597,10 @@
                   step="1"
                   class={numberFieldClass}
                   value={segment.continueFromPrevious
-                    ? (linkedStart?.toFixed(1) ?? "")
-                    : (segment.parameters?.degrees ?? 0)}
+                    ? linkedStart === null
+                      ? ""
+                      : shownDeg(linkedStart)
+                    : shownDeg(segment.parameters?.degrees ?? 0)}
                   readonly={segment.continueFromPrevious}
                   placeholder={segment.continueFromPrevious
                     ? "follows the path"
@@ -583,7 +612,7 @@
                   onchange={(event) =>
                     updateSegment(index, {
                       parameters: {
-                        degrees: Number(event.currentTarget.value),
+                        degrees: typedDeg(event.currentTarget),
                       },
                     })}
                 />
@@ -591,41 +620,27 @@
             {:else if segment.interpolationType === "facing-point"}
               <div class="grid grid-cols-2 gap-2">
                 <label class="flex flex-col gap-1">
-                  <span class={labelClass}>Target X</span>
+                  <span class={labelClass}>Target X (cm)</span>
                   <input
                     type="number"
                     step="0.1"
                     class={numberFieldClass}
-                    value={segment.parameters?.point?.x ?? 0}
+                    value={frameCoord(targetOf(segment), "x")}
                     disabled={locked}
                     onchange={(event) =>
-                      updateSegment(index, {
-                        parameters: {
-                          point: {
-                            x: Number(event.currentTarget.value),
-                            y: segment.parameters?.point?.y ?? 0,
-                          },
-                        },
-                      })}
+                      setTarget(index, "x", event.currentTarget)}
                   />
                 </label>
                 <label class="flex flex-col gap-1">
-                  <span class={labelClass}>Target Y</span>
+                  <span class={labelClass}>Target Y (cm)</span>
                   <input
                     type="number"
                     step="0.1"
                     class={numberFieldClass}
-                    value={segment.parameters?.point?.y ?? 0}
+                    value={frameCoord(targetOf(segment), "y")}
                     disabled={locked}
                     onchange={(event) =>
-                      updateSegment(index, {
-                        parameters: {
-                          point: {
-                            x: segment.parameters?.point?.x ?? 0,
-                            y: Number(event.currentTarget.value),
-                          },
-                        },
-                      })}
+                      setTarget(index, "y", event.currentTarget)}
                   />
                 </label>
               </div>

@@ -1,11 +1,16 @@
 <script lang="ts">
   import { Minus, Plus, Trash2 } from "@lucide/svelte";
   import type { Shape } from "../../types";
+  import { BLUE_ALLIANCE_COLORS, RED_ALLIANCE_COLORS } from "../../config";
+  import { cm, fromCm } from "../../config/units";
   import {
-    BLUE_ALLIANCE_COLORS,
-    FIELD_SIZE,
-    RED_ALLIANCE_COLORS,
-  } from "../../config";
+    FRAME_DESCRIPTION,
+    frameAxisLength,
+    frameCoord,
+    patchFromFrame,
+    type FrameAxis,
+  } from "../../model/frame";
+  import { activeField } from "../../model/field";
   import { gridSize, showGrid, snapToGrid } from "../../stores";
   import { setShapes, updatePoint, updateShape } from "../../model/commands";
   import { useEditor } from "../../state/editor.svelte";
@@ -39,13 +44,16 @@
     );
   }
 
-  function setVertex(index: number, axis: "x" | "y", input: HTMLInputElement) {
+  let field = $derived(activeField());
+
+  /** Typed as RoboDojo-frame centimeters. */
+  function setVertex(index: number, axis: FrameAxis, input: HTMLInputElement) {
     const value = parseFloat(input.value);
     if (Number.isNaN(value)) return;
     project.apply(
       updatePoint(
         { kind: "vertex", shapeId: shape.id, index },
-        { [axis]: value },
+        patchFromFrame(axis, value, field),
       ),
       { coalesce: `${shape.id}.${index}.${axis}` },
     );
@@ -95,32 +103,26 @@
   />
 
   <div class="flex flex-col gap-1.5">
-    <span class={labelClass}>Vertices</span>
+    <span class={labelClass} title={FRAME_DESCRIPTION}>
+      Vertices (X, Y cm)
+    </span>
     {#each shape.vertices as vertex, index (index)}
       <div class="flex items-center gap-2">
         <span class="w-4 text-right font-mono text-xs text-body"
           >{index + 1}</span
         >
-        <input
-          class={fieldClass}
-          type="number"
-          min="0"
-          max={FIELD_SIZE}
-          {step}
-          aria-label={`Vertex ${index + 1} x`}
-          value={vertex.x}
-          oninput={(event) => setVertex(index, "x", event.currentTarget)}
-        />
-        <input
-          class={fieldClass}
-          type="number"
-          min="0"
-          max={FIELD_SIZE}
-          {step}
-          aria-label={`Vertex ${index + 1} y`}
-          value={vertex.y}
-          oninput={(event) => setVertex(index, "y", event.currentTarget)}
-        />
+        {#each ["x", "y"] as const as axis (axis)}
+          <input
+            class={fieldClass}
+            type="number"
+            min="0"
+            max={cm(frameAxisLength(axis, field))}
+            {step}
+            aria-label={`Vertex ${index + 1} ${axis.toUpperCase()}`}
+            value={frameCoord(vertex, axis, 2, field)}
+            oninput={(event) => setVertex(index, axis, event.currentTarget)}
+          />
+        {/each}
         <IconButton
           label="Remove vertex"
           size="sm"
@@ -139,7 +141,10 @@
         onclick={() => {
           const last = shape.vertices[shape.vertices.length - 1];
           edit({
-            vertices: [...shape.vertices, { x: last.x + 6, y: last.y }],
+            vertices: [
+              ...shape.vertices,
+              { x: last.x + fromCm(15), y: last.y },
+            ],
           });
         }}
       >

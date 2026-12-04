@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS } from "../config/defaults";
+import { AVAILABLE_FIELD_MAPS, DEFAULT_SETTINGS } from "../config/defaults";
 import type { Settings } from "../types";
 
 // Versioning for settings schema
@@ -58,7 +58,17 @@ export function normalizeLegacyFieldMap(input: Settings): Settings {
     }
   }
 
-  if (!next.fieldMap) {
+  // The Pedro duck robot image is not shipped in the RoboDojo build.
+  if (next.robotImage === "/MecanumDuck.png") {
+    next.robotImage = DEFAULT_SETTINGS.robotImage;
+  }
+
+  // Missing, or a field map this build no longer ships (RoboDojo's old
+  // ORIG 2026 field, for one): fall back to the default field.
+  if (
+    !next.fieldMap ||
+    !AVAILABLE_FIELD_MAPS.some((entry) => entry.value === next.fieldMap)
+  ) {
     next.fieldMap = DEFAULT_SETTINGS.fieldMap;
   }
 
@@ -90,9 +100,13 @@ export function migrateSettings(stored: Partial<StoredSettings>): Settings {
     }
   }
 
-  const older = (stored.version ?? "0").localeCompare(OPTIMIZE_ON_SINCE, undefined, {
-    numeric: true,
-  });
+  const older = (stored.version ?? "0").localeCompare(
+    OPTIMIZE_ON_SINCE,
+    undefined,
+    {
+      numeric: true,
+    },
+  );
   if (older < 0) {
     migrated.experimentalFeatures = {
       ...migrated.experimentalFeatures,

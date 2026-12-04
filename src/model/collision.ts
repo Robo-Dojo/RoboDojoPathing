@@ -1,4 +1,4 @@
-import { FIELD_SIZE } from "../config/defaults";
+import { activeField } from "./field";
 import type { ProjectDoc } from "../io/project";
 import { motionProfile, type MotionProfile } from "../sim/motionProfile";
 import type {
@@ -155,12 +155,11 @@ interface Target {
 }
 
 function targetsOf(shapes: Shape[]): Target[] {
+  const { width, height } = activeField();
   const wall: Target = {
     obstacle: { kind: "wall" },
     hits: (footprint) =>
-      footprint.some(
-        ({ x, y }) => x < 0 || x > FIELD_SIZE || y < 0 || y > FIELD_SIZE,
-      ),
+      footprint.some(({ x, y }) => x < 0 || x > width || y < 0 || y > height),
   };
 
   const obstacles = shapes
